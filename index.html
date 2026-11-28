@@ -162,6 +162,31 @@
         .ses{margin-bottom:0;align-items:center}.ses select,.ses input{margin:0 0 6px;padding:6px 8px;font-size:.8rem}.ses .text-danger{margin:0 0 6px}
         .stepper{display:flex;align-items:center;gap:10px}.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:1.1rem;cursor:pointer}
         .pomo-time{font-family:var(--serif);font-size:2.8rem;text-align:center;margin:6px 0}
+
+        html,body{overflow-x:hidden;max-width:100%}.container{overflow-x:hidden}.row>*{min-width:0}
+        input[type=time]{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:16px;height:42px;margin-bottom:10px;color:var(--text)}
+        input,select,textarea{font-size:16px}
+        .tabla-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+        .schedule-table{table-layout:fixed;min-width:0}.schedule-table th,.schedule-table td{padding:2px;width:auto}.schedule-table .hr{width:38px;font-size:.6rem}
+        .schedule-cell{font-size:.58rem!important;padding:3px 2px!important;line-height:1.15;word-break:break-word;hyphens:auto}
+        .res-head{flex-wrap:wrap;gap:8px}
+        .modal-content.cmp{max-width:920px;width:100%;max-height:92vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+        .cmp-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card)}
+        .cmp-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:1.1rem;cursor:pointer}
+        #comparar-contenido{overflow:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;-webkit-overflow-scrolling:touch}
+        .cmp-card{border:1px solid var(--border);border-radius:14px;padding:10px;min-width:0}.cmp-card h4{margin-bottom:6px;color:var(--primary)}.cmp-card .btn-primary{margin-top:10px}
+        @media(max-width:640px){#comparar-contenido{grid-template-columns:1fr}.modal{padding:10px}}
+        .pref-item{margin-bottom:14px}.pref-t{font-size:.9rem;margin-bottom:6px;display:flex;flex-direction:column}.pref-t span{font-size:.75rem;color:var(--muted)}
+        .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg-b{border:1px solid var(--border);background:#fff;border-radius:12px;padding:10px 4px;font-size:.82rem;cursor:pointer;color:var(--text)}
+        .seg-b.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:700}
+        .prof-row{display:block;padding:8px 0;border-bottom:1px dashed var(--border)}.prof-n{font-size:.86rem;margin-bottom:6px}.prof-n span{color:var(--muted)}
+        .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rate{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:1.05rem;opacity:.55;border-radius:12px}.rate small{font-size:.62rem;color:var(--text)}
+        .mat-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:1rem}
+        .grp{border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}.grp.off{opacity:.45}
+        .grp-top{display:flex;align-items:center;gap:8px}.grp-name{flex:1;min-width:0;display:flex;flex-direction:column}.grp-name span{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--primary-light);border-radius:999px;padding:5px 10px;font-size:.78rem}
+        .mini{border:1px solid var(--border);background:#fff;border-radius:10px;padding:6px 10px;font-size:.8rem;cursor:pointer}
+        .ses select{flex:1.4 1 0;min-width:84px;font-size:16px!important}.ses input{flex:1 1 0;min-width:0;font-size:16px!important}
     </style>
 </head>
 <body class="en-inicio">
@@ -175,13 +200,10 @@
 </header>
 
 <!-- Modal Comparar Horarios -->
-<div id="modal-comparar" class="modal hidden">
-    <div class="modal-content" style="max-width: 600px;">
-        <h3>Comparación de Horarios</h3>
-        <div id="comparar-contenido" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;"></div>
-        <div class="modal-actions">
-            <button class="btn-secondary" onclick="document.getElementById('modal-comparar').classList.add('hidden')">Cerrar</button>
-        </div>
+<div id="modal-comparar" class="modal hidden" onclick="if(event.target===this)cerrarComparar()">
+    <div class="modal-content cmp">
+        <div class="cmp-head"><h3>Comparación</h3><button class="cmp-x" onclick="cerrarComparar()" aria-label="Cerrar">✕</button></div>
+        <div id="comparar-contenido"></div>
     </div>
 </div>
 
@@ -256,7 +278,7 @@
                 <div style="flex:1"><p class="small-text">Nada después de</p><input type="time" id="duro-despues" onchange="setPref('despues',this.value)"></div></div>
             <p class="small-text">Días en los que no puedo:</p><div class="rules-grid" id="duro-dias"></div>
             <p class="small-text">💗 <b>Preferencias</b></p><div id="pref-pesos"></div>
-            <p class="small-text" style="margin-top:10px">👩‍🏫 <b>Profesores por materia</b> (🚫 nunca · 👎 mejor no · 😐 igual · 👍 me gusta)</p><div id="prof-ratings"></div>
+            <p class="small-text" style="margin-top:10px">👩‍🏫 <b>Profesores por materia</b></p><div id="prof-ratings"></div>
             <button id="btn-generar-horarios" class="btn-primary" style="margin-top:8px">Generar y comparar horarios 🚀</button>
         </div>
 
@@ -302,6 +324,10 @@
         <div class="card"><h2>Copia de seguridad 🗂️</h2>
             <div class="row"><button class="btn-primary" onclick="exportarDatos()">Exportar</button><button class="btn-secondary" onclick="document.getElementById('imp-file').click()">Importar</button></div>
             <input type="file" id="imp-file" accept=".json" class="hidden"></div>
+        <div class="card"><h2>Sincronizar dispositivos 🔄</h2>
+            <div class="row"><button class="btn-primary" id="sync-copiar">Copiar código</button><button class="btn-secondary" id="sync-enviar">Enviar</button></div>
+            <textarea id="sync-texto" style="margin-top:10px" placeholder="Pega aquí el código del otro dispositivo"></textarea>
+            <button class="btn-secondary" id="sync-importar" style="width:100%">Importar código</button><p class="status-text" id="sync-msg"></p></div>
     </section>
     <section id="view-semana" class="view"><div id="semana-contenido"></div></section>
 </main>
@@ -665,7 +691,7 @@
     function pasaDuras(o) {
         const p = state.prefs;
         if (o.sesiones.some(s => s.dia === '?')) return false;
-        if (state.profPref[o.materia + '|' + o.profesor] === 'never') return false;
+        if (prefProf(o.materia, o.profesor) === 'never') return false;
         return o.sesiones.every(s => !p.diasNo.includes(s.dia) && (!p.antes || toMin(s.inicio) >= toMin(p.antes)) && (!p.despues || toMin(s.fin) <= toMin(p.despues)));
     }
 
@@ -673,9 +699,9 @@
         const w = state.prefs.pesos; let pts = 50; const et = [];
         const dias = new Set(), porDia = {}; let ini = 1440, fin = 0;
         comb.forEach(g => {
-            const r = state.profPref[g.materia + '|' + g.profesor] || 'meh';
-            if (r === 'good') { pts += 15; et.push(`👍 ${g.profesor.split(' ')[0]} (${g.materia})`); }
-            if (r === 'bad') { pts -= 15; et.push(`👎 ${g.profesor.split(' ')[0]} (${g.materia})`); }
+            const r = prefProf(g.materia, g.profesor);
+            if (r === 'good') { pts += 15; et.push(`👍 ${profCanon(g.materia, g.profesor).split(' ')[0]} (${g.materia})`); }
+            if (r === 'bad') { pts -= 15; et.push(`👎 ${profCanon(g.materia, g.profesor).split(' ')[0]} (${g.materia})`); }
             g.sesiones.forEach(s => {
                 const a = toMin(s.inicio), b = toMin(s.fin);
                 dias.add(s.dia); (porDia[s.dia] = porDia[s.dia] || []).push([a, b]);
@@ -749,28 +775,66 @@
         saveState();
     };
 
+    const sinAc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const RUIDO = new Set(['ALO', 'OOPM', 'VIRTUAL', 'ODAM', 'OOAM', 'FAMILIA', 'PERSONAL', 'DOCENTE']);
+    const tokProf = n => new Set(sinAc(n).split(/[^A-Z]+/).filter(w => w.length > 2 && !RUIDO.has(w)));
+    const limpiaNombre = n => String(n || '').split(/\s+/).filter(w => !RUIDO.has(sinAc(w))).join(' ') || 'Docente';
+    const mismoProf = (T, U) => { const i = [...T].filter(w => U.has(w)).length; return i >= 2 && (i === T.size || i === U.size); };
+    function profCanon(m, nombre) { // "MARIA CAMILA ROJAS", "ALO MARIA CAMILA ROJAS" y "MARÍA CAMILA ROJAS GARAVITO" son la misma persona
+        const T = tokProf(nombre); let mejor = limpiaNombre(nombre), mt = T;
+        if (T.size < 2) return mejor;
+        state.opciones.filter(o => o.materia === m).forEach(o => {
+            const U = tokProf(o.profesor), l = limpiaNombre(o.profesor);
+            if (U.size >= 2 && mismoProf(T, U) && (U.size > mt.size || (U.size === mt.size && l.length < mejor.length))) { mejor = l; mt = U; }
+        });
+        return mejor;
+    }
+    function prefProf(m, n) {
+        const k = m + '|' + profCanon(m, n); if (state.profPref[k]) return state.profPref[k];
+        const T = tokProf(n);
+        if (T.size >= 2) for (const kk of Object.keys(state.profPref)) if (kk.startsWith(m + '|') && mismoProf(T, tokProf(kk.slice(m.length + 1)))) return state.profPref[kk];
+        return state.profPref[m + '|' + n] || 'meh';
+    }
+    const editando = new Set();
+    const h12 = t => { const [h, m] = t.split(':'); const n = +h; return `${n % 12 || 12}:${m} ${n < 12 ? 'a.m.' : 'p.m.'}`; };
+    listaCola.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (!b) return; const id = b.dataset.edit; editando.has(id) ? editando.delete(id) : editando.add(id); renderCola(); });
+
     function renderCola() {
         const mats = [...new Set(state.opciones.map(o => o.materia))];
         document.getElementById('dl-materias').innerHTML = mats.map(m => `<option value="${esc(m)}">`).join('');
-        mats.forEach(m => { if (!vistos.has(m)) { vistos.add(m); abiertos.add(m); } });
         listaCola.innerHTML = mats.length ? mats.map(m => {
             const g = state.opciones.filter(o => o.materia === m), n = g.filter(o => o.activa !== false).length;
-            return `<details class="mat-box" data-m="${esc(m)}" ${abiertos.has(m) ? 'open' : ''}><summary><b>${m}</b><span class="badge">${n}/${g.length} activos</span></summary>`
-                + g.map(o => `<div class="item-box ${o.activa === false ? 'off' : ''}"><label class="sec-chk"><input type="checkbox" data-act="${o.id}" ${o.activa !== false ? 'checked' : ''}></label><div class="item-info" style="flex:1"><h4>${o.seccion}</h4>${o.sesiones.some(s => s.dia === '?') ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : ''}${o.sesiones.map((s, i) => `<div class="row ses"><select data-ses="${o.id}|${i}|dia">${['?', ...DIAS].map(d => `<option ${d === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" value="${s.inicio}" data-ses="${o.id}|${i}|inicio"><input type="time" value="${s.fin}" data-ses="${o.id}|${i}|fin"><button class="text-danger" data-delses="${o.id}|${i}">✕</button></div>`).join('')}<input type="text" value="${esc(o.profesor || 'Docente')}" placeholder="Profesor de este grupo" onchange="setProfName(${o.id},this.value)" style="margin:6px 0 0;padding:6px 8px;font-size:.8rem"></div><button class="text-danger" onclick="borrarOpcion(${o.id})">✕</button></div>`).join('')
-                + `<button class="btn-secondary" style="width:100%" data-add="${esc(m)}">+ Agregar grupo a esta materia</button></details>`;
+            return `<div class="mat-box"><div class="mat-h"><b>${m}</b><span class="badge">${n}/${g.length} activos</span></div>`
+                + g.map(o => {
+                    const sinDia = o.sesiones.some(s => s.dia === '?'), ed = editando.has(String(o.id)) || sinDia;
+                    return `<div class="grp ${o.activa === false ? 'off' : ''}"><div class="grp-top"><label class="sec-chk"><input type="checkbox" data-act="${o.id}" ${o.activa !== false ? 'checked' : ''}></label><div class="grp-name"><b>${o.seccion}</b><span>${limpiaNombre(o.profesor)}</span></div><button class="mini" data-edit="${o.id}">${ed && !sinDia ? 'Listo' : '✏️'}</button><button class="text-danger" onclick="borrarOpcion(${o.id})">✕</button></div>`
+                        + (ed ? (sinDia ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : '')
+                            + `<input type="text" style="margin-top:8px" value="${esc(o.profesor || 'Docente')}" placeholder="Profesor de este grupo" onchange="setProfName(${o.id},this.value)">`
+                            + o.sesiones.map((s, i) => `<div class="row ses"><select data-ses="${o.id}|${i}|dia">${['?', ...DIAS].map(d => `<option ${d === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" value="${s.inicio}" data-ses="${o.id}|${i}|inicio"><input type="time" value="${s.fin}" data-ses="${o.id}|${i}|fin"><button class="text-danger" data-delses="${o.id}|${i}">✕</button></div>`).join('')
+                            : `<div class="chips">${o.sesiones.map(s => `<span class="chip"><b>${s.dia}</b> · ${h12(s.inicio)} – ${h12(s.fin)}</span>`).join('')}</div>`)
+                        + '</div>';
+                }).join('')
+                + `<button class="btn-secondary" style="width:100%" data-add="${esc(m)}">+ Agregar grupo a esta materia</button></div>`;
         }).join('') : '<p class="empty-msg">Sube capturas o agrega grupos manualmente.</p>';
     }
 
+    document.getElementById('pref-pesos').onclick = e => { const b = e.target.closest('.seg-b'); if (b) setPeso(b.dataset.pk, b.dataset.pv); };
     function renderPrefs() {
         const p = state.prefs;
         document.getElementById('duro-antes').value = p.antes;
         document.getElementById('duro-despues').value = p.despues;
         document.getElementById('duro-dias').innerHTML = DIAS.map(d => `<label class="rule-chip ${p.diasNo.includes(d) ? 'checked' : ''}"><input type="checkbox" ${p.diasNo.includes(d) ? 'checked' : ''} onchange="togDia('${d}')">${d}</label>`).join('');
-        const P = [['libres', '🏖️ Días libres'], ['temprano', '🌅 Salir temprano'], ['tarde', '😴 Entrar tarde'], ['huecos', '⏱️ Pocos huecos']];
-        document.getElementById('pref-pesos').innerHTML = P.map(([k, t]) => `<div class="row" style="align-items:center"><span style="flex:1;font-size:.88rem">${t}</span><select style="width:130px" onchange="setPeso('${k}',this.value)">${['Da igual', 'Poco', 'Bastante', 'Mucho'].map((l, i) => `<option value="${i}" ${p.pesos[k] == i ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('');
-        const R = [['never', '🚫'], ['bad', '👎'], ['meh', '😐'], ['good', '👍']];
+        const P = [['libres', '🏖️', 'Días libres', 'Que me queden días sin clases'], ['temprano', '🌅', 'Salir temprano', 'Terminar antes de las 2 pm'], ['tarde', '😴', 'Entrar tarde', 'Empezar después de las 9 am'], ['huecos', '⏱️', 'Sin huecos', 'Pocas horas muertas entre clases']];
+        const N = [[0, 'Da igual'], [1, 'Me gustaría'], [3, 'Es clave']];
+        document.getElementById('pref-pesos').innerHTML = P.map(([k, e, t, d]) => { const cur = p.pesos[k] || 0; return `<div class="pref-item"><div class="pref-t"><span style="font-size:.9rem;color:var(--text)">${e} <b>${t}</b></span><span>${d}</span></div><div class="seg">${N.map(([v, l]) => `<button class="seg-b ${(v === 0 ? cur === 0 : v === 1 ? cur === 1 : cur >= 2) ? 'on' : ''}" data-pk="${k}" data-pv="${v}">${l}</button>`).join('')}</div></div>`; }).join('');
+        const R = [['never', '🚫', 'Nunca'], ['bad', '👎', 'Mejor no'], ['meh', '😐', 'Igual'], ['good', '👍', 'Me gusta']];
         const mats = [...new Set(state.opciones.map(o => o.materia))];
-        document.getElementById('prof-ratings').innerHTML = mats.length ? mats.map(m => `<div class="prof-mat"><b>${m}</b>${[...new Set(state.opciones.filter(o => o.materia === m).map(o => o.profesor))].map(pr => { const cur = state.profPref[m + '|' + pr] || 'meh'; return `<div class="prof-row"><span>${pr}</span><span>${R.map(([v, e]) => `<button class="rate ${cur === v ? 'on' : ''}" data-m="${esc(m)}" data-p="${esc(pr)}" data-v="${v}">${e}</button>`).join('')}</span></div>`; }).join('')}</div>`).join('') : '<p class="empty-msg">Aparecerán al cargar materias.</p>';
+        document.getElementById('prof-ratings').innerHTML = mats.length ? mats.map(m => {
+            const cnt = {};
+            state.opciones.filter(o => o.materia === m && o.profesor && sinAc(o.profesor) !== 'DOCENTE').forEach(o => { const c = profCanon(m, o.profesor); cnt[c] = (cnt[c] || 0) + 1; });
+            const profs = Object.keys(cnt); if (!profs.length) return '';
+            return `<div class="prof-mat"><b>${m}</b>${profs.map(pr => { const cur = prefProf(m, pr); return `<div class="prof-row"><div class="prof-n">${pr} <span>· ${cnt[pr]} grupo${cnt[pr] > 1 ? 's' : ''}</span></div><div class="rates">${R.map(([v, e, l]) => `<button class="rate ${cur === v ? 'on' : ''}" data-m="${esc(m)}" data-p="${esc(pr)}" data-v="${v}">${e}<small>${l}</small></button>`).join('')}</div></div>`; }).join('')}</div>`;
+        }).join('') : '<p class="empty-msg">Aparecerán al cargar materias.</p>';
     }
 
     function renderSemana() {
@@ -854,7 +918,7 @@
 
             lista.innerHTML += `
           <div class="result-card ${esTop ? 'top-pick' : ''}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;" class="res-head">
               <h4 style="color:var(--primary);">${esTop ? '🏆 ' : ''}Opción #${idx + 1} · ${item.puntaje}/100</h4>
               <div style="display:flex; gap:8px; align-items:center;">
                 <label style="font-size:0.78rem; cursor:pointer;"><input type="checkbox" class="chk-comparar" value="${idx}"> Comparar</label>
@@ -862,7 +926,7 @@
               </div>
             </div>
             <div style="margin-bottom:6px;">${badges}</div>
-            ${tablaHTML}
+            <div class="tabla-scroll">${tablaHTML}</div>
           </div>
         `;
         });
@@ -870,6 +934,9 @@
     };
 
     // COMPARADOR
+    function cerrarComparar() { document.getElementById('modal-comparar').classList.add('hidden'); document.body.style.overflow = ''; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarComparar(); });
+    document.getElementById('comparar-contenido').addEventListener('click', e => { const b = e.target.closest('[data-fijar]'); if (b) { cerrarComparar(); fijarHorarioOficial(window.evaluadasCache[+b.dataset.fijar].comb); } });
     document.getElementById('btn-abrir-comparador').onclick = () => {
         const checks = document.querySelectorAll('.chk-comparar:checked');
         if (checks.length !== 2) return alert('Selecciona exactamente 2 opciones para comparar.');
@@ -879,16 +946,9 @@
         const combB = window.evaluadasCache[idxB].comb;
 
         const cont = document.getElementById('comparar-contenido');
-        cont.innerHTML = `
-        <div style="border:1px solid var(--border); border-radius:8px; padding:10px;">
-          <h4 style="font-size:0.9rem; color:var(--primary); margin-bottom:6px;">Opción #${idxA + 1}</h4>
-          ${renderTablaHorarioHTML(combA)}
-        </div>
-        <div style="border:1px solid var(--border); border-radius:8px; padding:10px;">
-          <h4 style="font-size:0.9rem; color:var(--primary); margin-bottom:6px;">Opción #${idxB + 1}</h4>
-          ${renderTablaHorarioHTML(combB)}
-        </div>
-      `;
+        const card = (ix, cb) => `<div class="cmp-card"><h4>Opción #${ix + 1} · ${window.evaluadasCache[ix].puntaje}/100</h4><div>${window.evaluadasCache[ix].etiquetas.map(e => `<span class="badge badge-gold" style="margin:0 4px 4px 0">${e}</span>`).join('')}</div><div class="tabla-scroll">${renderTablaHorarioHTML(cb)}</div><button class="btn-primary" data-fijar="${ix}">Fijar esta 📌</button></div>`;
+        cont.innerHTML = card(idxA, combA) + card(idxB, combB);
+        document.body.style.overflow = 'hidden';
         document.getElementById('modal-comparar').classList.remove('hidden');
     };
 
@@ -992,6 +1052,25 @@
     const masEl = document.getElementById('mas-contenido');
     masEl.addEventListener('change', e => { const d = e.target.dataset; if (d.cred) cortesDe(d.cred).cred = Math.max(1, +e.target.value || 3); if (d.cfgsem) state.cfg.semanas = Math.min(30, Math.max(1, +e.target.value || 16)); saveState(); });
     masEl.addEventListener('click', e => { const b = e.target.closest('[data-fal]'); if (!b) return; const [m, d] = b.dataset.fal.split('|'); state.faltas[m].n = Math.max(0, state.faltas[m].n + +d); saveState(); });
+    async function codigoSync() {
+        const o = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => o[k] = localStorage.getItem(k));
+        const txt = JSON.stringify(o);
+        if ('CompressionStream' in window) { const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let b = ''; buf.forEach(x => b += String.fromCharCode(x)); return 'SU2:' + btoa(b); }
+        return 'SU1:' + btoa(unescape(encodeURIComponent(txt)));
+    }
+    async function leerCodigo(c) {
+        c = c.trim(); let txt;
+        if (c.startsWith('SU2:')) { const bin = atob(c.slice(4)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); txt = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+        else if (c.startsWith('SU1:')) txt = decodeURIComponent(escape(atob(c.slice(4)))); else throw new Error('código inválido');
+        return JSON.parse(txt);
+    }
+    const syncMsg = t => document.getElementById('sync-msg').textContent = t;
+    document.getElementById('sync-copiar').onclick = async () => { try { const c = await codigoSync(); try { await navigator.clipboard.writeText(c); syncMsg('Código copiado. Pégalo en tu otro dispositivo.'); } catch (e) { document.getElementById('sync-texto').value = c; syncMsg('Copia el código de la casilla y pégalo en tu otro dispositivo.'); } } catch (e) { syncMsg('No se pudo generar el código.'); } };
+    document.getElementById('sync-enviar').onclick = async () => { try { const c = await codigoSync(); if (navigator.share) await navigator.share({ title: 'Mi Semestre U', text: c }); else { document.getElementById('sync-texto').value = c; syncMsg('Copia el código de la casilla.'); } } catch (e) { } };
+    document.getElementById('sync-importar').onclick = async () => {
+        try { const o = await leerCodigo(document.getElementById('sync-texto').value); if (!confirm('Esto reemplaza los datos de este dispositivo. ¿Continuar?')) return; Object.keys(o).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o[k])); location.reload(); }
+        catch (e) { syncMsg('Ese código no es válido.'); }
+    };
     let pomo = { seg: 1500, total: 1500, id: null };
     function pomoPaint() { document.getElementById('pomo-t').textContent = String(Math.floor(pomo.seg / 60)).padStart(2, '0') + ':' + String(pomo.seg % 60).padStart(2, '0'); }
     function pomoAbrir() { }
