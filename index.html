@@ -187,6 +187,86 @@
         .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--primary-light);border-radius:999px;padding:5px 10px;font-size:.78rem}
         .mini{border:1px solid var(--border);background:#fff;border-radius:10px;padding:6px 10px;font-size:.8rem;cursor:pointer}
         .ses select{flex:1.4 1 0;min-width:84px;font-size:16px!important}.ses input{flex:1 1 0;min-width:0;font-size:16px!important}
+
+        /* ===== Horario: secciones plegables ===== */
+        .fold{padding:0!important;overflow:hidden}
+        .fold>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .fold>summary::-webkit-details-marker,.mat>summary::-webkit-details-marker,.sub>summary::-webkit-details-marker,.prof-mat>summary::-webkit-details-marker{display:none}
+        .fold>summary .badge{margin:0}
+        .step{width:30px;height:30px;border-radius:50%;background:var(--primary-light);color:var(--primary);font-family:var(--serif);font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .fold-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+        .fold-t b{font-family:var(--serif);font-size:1.05rem;font-weight:600}
+        .fold-t small{color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin:0 4px 3px 2px;flex-shrink:0}
+        details[open]>summary>.chev{transform:rotate(-135deg);margin-bottom:-3px}
+        .fold-body{padding:0 16px 16px}
+        .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+        .sub{border-top:1px dashed var(--border);padding:2px 0}
+        .sub>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:12px 0;font-size:.9rem;font-weight:700;font-family:var(--serif)}
+        .sub>summary small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:400;color:var(--muted);font-size:.74rem}
+        .sub>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+        .sub[open]>summary::after{transform:rotate(-135deg)}
+        .sub-body{padding:0 0 10px}
+
+        /* Materias como acordeón */
+        .mat{border:1px solid var(--border);border-radius:16px;background:#fff;margin-bottom:8px;overflow:hidden}
+        .mat>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
+        .mat[open]>summary{background:#fbf8ef;border-bottom:1px solid var(--border)}
+        .mat .dot,.res-grupos .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:inline-block}
+        .mat-n{flex:1;min-width:0;font-weight:600;font-size:.92rem;line-height:1.2}
+        .mat-n small{display:block;font-weight:400;color:var(--muted);font-size:.74rem;margin-top:2px}
+        .mat.vacia{opacity:.6}
+        .mat>summary .badge{margin:0}
+        .mat-body{padding:10px}
+        .mat-tools{display:flex;gap:6px;margin-bottom:8px}
+        .mat .grp{margin-bottom:8px;border-radius:12px;padding:8px 10px;background:#fffdf8}
+        .mat .grp-name b{font-size:.88rem}
+        .chip{font-size:.74rem;padding:4px 9px}
+        .prof-mat{border:1px solid var(--border);border-radius:14px;margin-bottom:8px;background:#fff;padding:0 12px}
+        .prof-mat>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;cursor:pointer;font-size:.88rem}
+        .prof-mat>summary .badge{margin:0}
+        .prof-mat[open]>summary{border-bottom:1px dashed var(--border)}
+        .prof-mat .prof-row:last-child{border-bottom:0}
+
+        /* Barra fija para generar */
+        .gen-spacer{height:64px}
+        .gen-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:25}
+        .gen-bar .btn-primary{box-shadow:0 10px 24px -8px rgba(80,110,85,.65);padding:14px;font-size:1rem;border-radius:18px}
+
+        /* Calendario por bloques (sin cruces ocultos) */
+        .cal{--H:46px;margin-top:8px;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:300px}
+        .cal-head,.cal-body{display:grid;grid-template-columns:30px repeat(var(--n),minmax(0,1fr))}
+        .cal-head{background:var(--primary);color:#fff;font-weight:600;text-align:center;padding:7px 0;font-size:.72rem}
+        .cal-hrs{position:relative;height:calc(var(--hs) * var(--H))}
+        .cal-hrs span{position:absolute;left:0;right:4px;text-align:right;color:var(--muted);font-size:.58rem;padding-top:2px}
+        .cal-col{position:relative;height:calc(var(--hs) * var(--H));border-left:1px solid var(--border);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--H) - 1px),var(--border) calc(var(--H) - 1px),var(--border) var(--H))}
+        .cal-b{position:absolute;left:2px;right:2px;border-radius:8px;border-left:3px solid var(--acc);padding:3px 4px;overflow:hidden;color:#3b3a33;line-height:1.15;box-shadow:0 1px 2px rgba(60,50,30,.14)}
+        .cal-b b{display:-webkit-box;-webkit-line-clamp:var(--l,4);-webkit-box-orient:vertical;overflow:hidden;font-size:.6rem;font-weight:700;word-break:break-word;hyphens:auto}
+        .cal-b span{display:block;font-size:.54rem;opacity:.78;margin-top:1px;white-space:nowrap}
+        .cal-b.cruce{outline:2px solid var(--danger);background-image:repeating-linear-gradient(45deg,rgba(192,103,90,.28) 0 6px,transparent 6px 12px)}
+
+        /* Resultados */
+        .result-card{padding:12px!important}
+        .res-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+        .res-top h4{font-size:1rem;color:var(--primary)}
+        .score{display:inline-block;background:var(--primary-light);color:var(--primary);border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;font-family:-apple-system,sans-serif;margin-left:4px}
+        .res-actions{display:flex;gap:8px;align-items:center}
+        .res-actions label{font-size:.78rem;cursor:pointer;display:flex;align-items:center;gap:4px}
+        .res-actions input{width:auto;margin:0;accent-color:var(--primary)}
+        .res-actions .btn-primary{padding:6px 12px;font-size:.78rem;width:auto;border-radius:12px}
+        .res-badges{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px}.res-badges .badge{margin:0}
+        .res-det{margin-top:8px;border-top:1px dashed var(--border)}
+        .res-det>summary{list-style:none;cursor:pointer;padding:9px 0 2px;font-size:.8rem;font-weight:600;color:var(--primary)}
+        .res-grupos{list-style:none;padding:6px 0 0}
+        .res-grupos li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.82rem;line-height:1.3}
+        .res-grupos .dot{margin-top:4px}
+        .res-grupos small{color:var(--muted);font-size:.74rem}
+        .btn-mas{width:100%;margin-top:4px}
+        .res-msg{font-weight:600;margin-bottom:10px;font-size:.92rem}
+        .res-msg.ok{color:var(--success)}
+        .res-msg.err{color:var(--danger);font-weight:500;line-height:1.45}
+        .res-msg.err ul{margin:6px 0 0 18px}
+        #card-reglas .row{gap:10px}
     </style>
 </head>
 <body class="en-inicio">
@@ -239,57 +319,70 @@
             <div id="tabla-horario-oficial"></div>
         </div>
 
-        <!-- FORMULARIO DE CAPTURA Y CARGA -->
-        <div class="card" id="card-generador-control">
-            <h2>Importar materia 📸</h2>
-            <input type="text" id="ia-materia" placeholder="Nombre de la materia">
-            <input type="file" id="ia-file" accept="image/*" multiple>
-            <textarea id="ia-texto" placeholder="O pega aquí el texto copiado de la página"></textarea>
-
-            <button id="btn-leer-captura" class="btn-primary">Extraer grupos</button>
-            <p id="status-lectura" class="status-text"></p>
-            <details><summary class="small-text">Texto leído</summary><pre id="ocr-debug" style="white-space:pre-wrap;font-size:.7rem;max-height:200px;overflow:auto"></pre></details>
-        </div>
-
-        <!-- OPCIONES CARGADAS -->
-        <div class="card" id="card-opciones-cargadas">
-            <div class="card-header">
-                <h2>2. Secciones en Cola (<span id="contador-opciones">0</span>)</h2>
-                <button id="btn-limpiar-opciones" class="text-danger">Borrar todo</button>
+        <!-- 1 · IMPORTAR -->
+        <details class="card fold" id="card-generador-control">
+            <summary><span class="step">1</span><div class="fold-t"><b>Importar materia 📸</b><small>Captura de pantalla o texto copiado de la página</small></div><span class="chev"></span></summary>
+            <div class="fold-body">
+                <input type="text" id="ia-materia" placeholder="Nombre de la materia">
+                <input type="file" id="ia-file" accept="image/*" multiple>
+                <textarea id="ia-texto" placeholder="O pega aquí el texto copiado de la página"></textarea>
+                <button id="btn-leer-captura" class="btn-primary">Extraer grupos</button>
+                <p id="status-lectura" class="status-text"></p>
+                <details><summary class="small-text">Texto leído</summary><pre id="ocr-debug" style="white-space:pre-wrap;font-size:.7rem;max-height:200px;overflow:auto"></pre></details>
             </div>
-            <div id="lista-opciones-cargadas">
-                <p class="empty-msg">Sube las capturas de tus materias.</p>
-            </div>
-            <details id="manual" class="mat-box"><summary><b>➕ Agregar grupo manualmente</b></summary>
-                <input type="text" id="man-materia" list="dl-materias" placeholder="Materia"><datalist id="dl-materias"></datalist>
-                <input type="text" id="man-seccion" placeholder="Grupo o sección (ej. 1-LEC)">
-                <input type="text" id="man-prof" placeholder="Profesor (opcional)">
-                <div id="man-sesiones"></div>
-                <button class="btn-secondary" id="man-mas" style="margin-bottom:8px">+ Otro día</button>
-                <button class="btn-primary" id="man-guardar">Guardar grupo</button>
-            </details>
-        </div>
+        </details>
 
-        <!-- REGLAS Y PREFERENCIAS -->
-        <div class="card" id="card-reglas">
-            <h2>3. Tus Reglas y Preferencias ✨</h2>
-            <p class="small-text">🔒 <b>Obligatorio</b></p>
-            <div class="row"><div style="flex:1"><p class="small-text">Nada antes de</p><input type="time" id="duro-antes" onchange="setPref('antes',this.value)"></div>
-                <div style="flex:1"><p class="small-text">Nada después de</p><input type="time" id="duro-despues" onchange="setPref('despues',this.value)"></div></div>
-            <p class="small-text">Días en los que no puedo:</p><div class="rules-grid" id="duro-dias"></div>
-            <p class="small-text">💗 <b>Preferencias</b></p><div id="pref-pesos"></div>
-            <p class="small-text" style="margin-top:10px">👩‍🏫 <b>Profesores por materia</b></p><div id="prof-ratings"></div>
-            <button id="btn-generar-horarios" class="btn-primary" style="margin-top:8px">Generar y comparar horarios 🚀</button>
-        </div>
+        <!-- 2 · MATERIAS Y GRUPOS -->
+        <details class="card fold" id="card-opciones-cargadas" open>
+            <summary><span class="step">2</span><div class="fold-t"><b>Materias y grupos</b><small id="resumen-cola">Aún no hay grupos</small></div><span class="badge" id="contador-opciones">0</span><span class="chev"></span></summary>
+            <div class="fold-body">
+                <div class="toolbar">
+                    <button class="mini" id="cola-expandir">Abrir todas</button>
+                    <button class="mini" id="cola-contraer">Cerrar todas</button>
+                    <span style="flex:1"></span>
+                    <button id="btn-limpiar-opciones" class="text-danger">Borrar todo</button>
+                </div>
+                <div id="lista-opciones-cargadas">
+                    <p class="empty-msg">Sube las capturas de tus materias.</p>
+                </div>
+                <details id="manual" class="mat-box"><summary><b>➕ Agregar grupo manualmente</b></summary>
+                    <input type="text" id="man-materia" list="dl-materias" placeholder="Materia"><datalist id="dl-materias"></datalist>
+                    <input type="text" id="man-seccion" placeholder="Grupo o sección (ej. 1-LEC)">
+                    <input type="text" id="man-prof" placeholder="Profesor (opcional)">
+                    <div id="man-sesiones"></div>
+                    <button class="btn-secondary" id="man-mas" style="margin-bottom:8px">+ Otro día</button>
+                    <button class="btn-primary" id="man-guardar">Guardar grupo</button>
+                </details>
+            </div>
+        </details>
+
+        <!-- 3 · REGLAS Y PREFERENCIAS -->
+        <details class="card fold" id="card-reglas">
+            <summary><span class="step">3</span><div class="fold-t"><b>Reglas y preferencias ✨</b><small id="resumen-reglas">Sin reglas</small></div><span class="chev"></span></summary>
+            <div class="fold-body">
+                <details class="sub" open><summary>🔒 Obligatorio <small>(si no se cumple, el grupo se descarta)</small></summary>
+                    <div class="sub-body">
+                        <div class="row"><div style="flex:1"><p class="small-text">Nada antes de</p><input type="time" id="duro-antes" onchange="setPref('antes',this.value)"></div>
+                            <div style="flex:1"><p class="small-text">Nada después de</p><input type="time" id="duro-despues" onchange="setPref('despues',this.value)"></div></div>
+                        <p class="small-text">Días en los que no puedo:</p><div class="rules-grid" id="duro-dias"></div>
+                    </div>
+                </details>
+                <details class="sub"><summary>💗 Preferencias <small>(suman o restan puntos)</small></summary><div class="sub-body"><div id="pref-pesos"></div></div></details>
+                <details class="sub"><summary>👩‍🏫 Profesores por materia</summary><div class="sub-body"><div id="prof-ratings"></div></div></details>
+            </div>
+        </details>
 
         <!-- RESULTADOS Y COMPARADOR -->
         <div id="contenedor-resultados" class="card hidden">
             <div class="card-header">
-                <h2>4. Opciones Generadas y Tablas</h2>
-                <button id="btn-abrir-comparador" class="btn-secondary" style="font-size: 0.8rem; padding: 6px 10px;">⚖️ Comparar Seleccionados</button>
+                <h2>Horarios generados</h2>
+                <button id="btn-abrir-comparador" class="btn-secondary" style="font-size: 0.8rem; padding: 6px 10px;">⚖️ Comparar</button>
             </div>
             <div id="lista-resultados"></div>
         </div>
+
+        <div class="gen-spacer"></div>
+        <div class="gen-bar" id="gen-bar"><button id="btn-generar-horarios" class="btn-primary">Generar horarios 🚀</button></div>
     </section>
 
     <!-- MÓDULO 2: NOTAS -->
@@ -347,8 +440,16 @@
     const toMin = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
     const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const esc = x => String(x).replace(/"/g, '&quot;');
-    const PAL = ['#dfe9d8', '#f4d9d5', '#f3ead3', '#e2ebe6', '#efd8d6', '#e8e2cb'];
-    function colorMat(m) { let h = 0; for (const c of m) h = (h * 31 + c.charCodeAt(0)) % 997; return PAL[h % PAL.length]; }
+    const PAL = ['#d4e4cc', '#f4d3ce', '#f3e5bb', '#d0e2e8', '#e8d6ee', '#f5dcc3', '#dbe0c4', '#ecd2dc', '#cddcf0', '#e6dfc6'];
+    const ACC = ['#6f8f72', '#c0675a', '#c9a15b', '#5f9aa8', '#9b6fb0', '#d08a4a', '#8a9a5b', '#bb6b8a', '#5f86bd', '#a89868'];
+    // cada materia recibe un color distinto (por orden alfabético) para que nunca se vean "fusionadas"
+    function idxMat(m) {
+        const all = [...new Set([...state.opciones.map(o => o.materia), ...(state.horarioOficial || []).map(c => c.materia)])].sort();
+        const i = all.indexOf(m); if (i >= 0) return i;
+        let h = 0; for (const c of m) h = (h * 31 + c.charCodeAt(0)) % 997; return h;
+    }
+    function colorMat(m) { return PAL[idxMat(m) % PAL.length]; }
+    function colorAcc(m) { return ACC[idxMat(m) % ACC.length]; }
     function irA(id) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(id).classList.add('active');
@@ -700,7 +801,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     function opcionesSeCruzan(opA, opB) {
         for (let sA of opA.sesiones) {
             for (let sB of opB.sesiones) {
-                if (sA.dia === sB.dia && sA.inicio < sB.fin && sB.inicio < sA.fin) return true;
+                if (sA.dia === sB.dia && toMin(sA.inicio) < toMin(sB.fin) && toMin(sB.inicio) < toMin(sA.fin)) return true;
             }
         }
         return false;
@@ -739,22 +840,33 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         return { puntaje: Math.round(Math.max(0, Math.min(100, pts))), etiquetas: et };
     }
 
+    const DIA_C = { Lun: 'Lun', Mar: 'Mar', 'Miérc': 'Mié', Juev: 'Jue', Vier: 'Vie', 'Sáb': 'Sáb', '?': '?' };
+    const fC = m => Math.floor(m / 60) + (m % 60 ? ':' + String(m % 60).padStart(2, '0') : '');
+    const hC = t => fC(toMin(t));
+    const numGrupo = s => (String(s || '').match(/^\d+/) || [''])[0];
+    function hayCruce(comb) { for (let i = 0; i < comb.length; i++) for (let j = i + 1; j < comb.length; j++) if (chocan(comb[i], comb[j])) return [comb[i], comb[j]]; return null; }
+
+    // Calendario por bloques: cada clase ocupa su altura real (minutos), así un cruce nunca queda escondido
     function renderTablaHorarioHTML(comb) {
         const dias = DIAS.filter(d => d !== 'Sáb' || comb.some(c => c.sesiones.some(s => s.dia === 'Sáb')));
-        let a = 24, b = 0;
-        comb.forEach(c => c.sesiones.forEach(s => { a = Math.min(a, Math.floor(toMin(s.inicio) / 60)); b = Math.max(b, Math.ceil(toMin(s.fin) / 60)); }));
+        let a = 1440, b = 0;
+        comb.forEach(c => c.sesiones.forEach(s => { a = Math.min(a, toMin(s.inicio)); b = Math.max(b, toMin(s.fin)); }));
         if (a >= b) return '';
-        let h = `<table class="schedule-table"><tr><th></th>${dias.map(d => `<th>${d}</th>`).join('')}</tr>`;
-        for (let x = a; x < b; x++) {
-            h += `<tr><td class="hr">${String(x).padStart(2, '0')}:00</td>`;
-            dias.forEach(d => {
-                let m = null;
-                comb.forEach(c => c.sesiones.forEach(s => { if (s.dia === d && toMin(s.inicio) < (x + 1) * 60 && toMin(s.fin) > x * 60) m = c.materia; }));
-                h += `<td>${m ? `<div class="schedule-cell" style="background:${colorMat(m)}">${m}</div>` : ''}</td>`;
-            });
-            h += '</tr>';
-        }
-        return h + '</table>';
+        a = Math.floor(a / 60) * 60; b = Math.ceil(b / 60) * 60;
+        const H = 46, hs = (b - a) / 60;
+        const cols = dias.map(d => {
+            const bl = [];
+            comb.forEach(c => c.sesiones.forEach(s => { if (s.dia === d) bl.push({ c, s, i: toMin(s.inicio), f: toMin(s.fin) }); }));
+            bl.sort((x, y) => x.i - y.i);
+            bl.forEach((x, k) => { x.cruce = bl.some((y, j) => j !== k && x.i < y.f && y.i < x.f); });
+            return '<div class="cal-col">' + bl.map(x => {
+                const alto = (x.f - x.i) / 60 * H - 2, lineas = Math.max(1, Math.floor((alto - 16) / 9));
+                const g = numGrupo(x.c.seccion);
+                return `<div class="cal-b${x.cruce ? ' cruce' : ''}" title="${esc(x.c.materia + ' · ' + (x.c.seccion || '') + ' · ' + fC(x.i) + '–' + fC(x.f))}" style="top:${(x.i - a) / 60 * H}px;height:${alto}px;background-color:${colorMat(x.c.materia)};--acc:${colorAcc(x.c.materia)};--l:${lineas}"><b>${x.c.materia}</b><span>${fC(x.i)}–${fC(x.f)}${g ? ' · G' + g : ''}</span></div>`;
+            }).join('') + '</div>';
+        }).join('');
+        let hrs = ''; for (let x = 0; x < hs; x++) hrs += `<span style="top:${x * H}px">${String(a / 60 + x).padStart(2, '0')}</span>`;
+        return `<div class="cal" style="--n:${dias.length};--hs:${hs}"><div class="cal-head"><i></i>${dias.map(d => `<span>${DIA_C[d]}</span>`).join('')}</div><div class="cal-body"><div class="cal-hrs">${hrs}</div>${cols}</div></div>`;
     }
 
     // Preferencias, cola y semana
@@ -820,21 +932,36 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     function renderCola() {
         const mats = [...new Set(state.opciones.map(o => o.materia))];
         document.getElementById('dl-materias').innerHTML = mats.map(m => `<option value="${esc(m)}">`).join('');
+        const nAct = state.opciones.filter(o => o.activa !== false).length;
+        const mAct = mats.filter(m => state.opciones.some(o => o.materia === m && o.activa !== false)).length;
+        document.getElementById('resumen-cola').textContent = mats.length ? `${mAct} de ${mats.length} materias · ${nAct} de ${state.opciones.length} grupos activos` : 'Aún no hay grupos';
+        document.getElementById('btn-generar-horarios').textContent = mAct ? `Generar horarios · ${mAct} materia${mAct === 1 ? '' : 's'} 🚀` : 'Generar horarios 🚀';
+        const grupo = o => {
+            const sinDia = o.sesiones.some(s => s.dia === '?'), ed = editando.has(String(o.id)) || sinDia;
+            return `<div class="grp ${o.activa === false ? 'off' : ''}"><div class="grp-top"><label class="sec-chk"><input type="checkbox" data-act="${o.id}" ${o.activa !== false ? 'checked' : ''}></label><div class="grp-name"><b>${o.seccion}</b><span>${limpiaNombre(o.profesor)}</span></div><button class="mini" data-edit="${o.id}">${ed && !sinDia ? 'Listo' : '✏️'}</button><button class="text-danger" onclick="borrarOpcion(${o.id})">✕</button></div>`
+                + (cruceInterno(o) ? '<p class="warn">⚠️ Las horas de este grupo se cruzan entre sí; corrígelas con ✏️</p>' : '') + (ed ? (sinDia ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : '')
+                    + `<input type="text" style="margin-top:8px" value="${esc(o.profesor || 'Docente')}" placeholder="Profesor de este grupo" onchange="setProfName(${o.id},this.value)">`
+                    + o.sesiones.map((s, i) => `<div class="row ses"><select data-ses="${o.id}|${i}|dia">${['?', ...DIAS].map(d => `<option ${d === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" value="${s.inicio}" data-ses="${o.id}|${i}|inicio"><input type="time" value="${s.fin}" data-ses="${o.id}|${i}|fin"><button class="text-danger" data-delses="${o.id}|${i}">✕</button></div>`).join('')
+                    : `<div class="chips">${o.sesiones.map(s => `<span class="chip"><b>${DIA_C[s.dia] || s.dia}</b> ${hC(s.inicio)}–${hC(s.fin)}</span>`).join('')}</div>`)
+                + '</div>';
+        };
         listaCola.innerHTML = (window.__reparadas ? `<p class="warn">Quité ${window.__reparadas} sesión(es) repetidas o cruzadas dentro de un mismo grupo. Revísalas con ✏️.</p>` : '') + (mats.length ? mats.map(m => {
             const g = state.opciones.filter(o => o.materia === m), n = g.filter(o => o.activa !== false).length;
-            return `<div class="mat-box"><div class="mat-h"><b>${m}</b><span class="badge">${n}/${g.length} activos</span></div>`
-                + g.map(o => {
-                    const sinDia = o.sesiones.some(s => s.dia === '?'), ed = editando.has(String(o.id)) || sinDia;
-                    return `<div class="grp ${o.activa === false ? 'off' : ''}"><div class="grp-top"><label class="sec-chk"><input type="checkbox" data-act="${o.id}" ${o.activa !== false ? 'checked' : ''}></label><div class="grp-name"><b>${o.seccion}</b><span>${limpiaNombre(o.profesor)}</span></div><button class="mini" data-edit="${o.id}">${ed && !sinDia ? 'Listo' : '✏️'}</button><button class="text-danger" onclick="borrarOpcion(${o.id})">✕</button></div>`
-                        + (cruceInterno(o) ? '<p class="warn">⚠️ Las horas de este grupo se cruzan entre sí; corrígelas con ✏️</p>' : '') + (ed ? (sinDia ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : '')
-                            + `<input type="text" style="margin-top:8px" value="${esc(o.profesor || 'Docente')}" placeholder="Profesor de este grupo" onchange="setProfName(${o.id},this.value)">`
-                            + o.sesiones.map((s, i) => `<div class="row ses"><select data-ses="${o.id}|${i}|dia">${['?', ...DIAS].map(d => `<option ${d === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" value="${s.inicio}" data-ses="${o.id}|${i}|inicio"><input type="time" value="${s.fin}" data-ses="${o.id}|${i}|fin"><button class="text-danger" data-delses="${o.id}|${i}">✕</button></div>`).join('')
-                            : `<div class="chips">${o.sesiones.map(s => `<span class="chip"><b>${s.dia}</b> · ${h12(s.inicio)} – ${h12(s.fin)}</span>`).join('')}</div>`)
-                        + '</div>';
-                }).join('')
-                + `<button class="btn-secondary" style="width:100%" data-add="${esc(m)}">+ Agregar grupo a esta materia</button></div>`;
+            const abierta = abiertos.has(m) || g.some(o => o.sesiones.some(s => s.dia === '?'));
+            return `<details class="mat ${n ? '' : 'vacia'}" data-m="${esc(m)}" ${abierta ? 'open' : ''}><summary><i class="dot" style="background:${colorAcc(m)}"></i><div class="mat-n">${m}<small>${n ? `${n} de ${g.length} grupo${g.length === 1 ? '' : 's'} activo${n === 1 ? '' : 's'}` : 'Sin grupos activos · no entra al horario'}</small></div><span class="badge">${n}/${g.length}</span><span class="chev"></span></summary>`
+                + `<div class="mat-body"><div class="mat-tools"><button class="mini" data-all="${esc(m)}|1">✓ Todos</button><button class="mini" data-all="${esc(m)}|0">Ninguno</button></div>`
+                + g.map(grupo).join('')
+                + `<button class="btn-secondary" style="width:100%" data-add="${esc(m)}">+ Agregar grupo a esta materia</button></div></details>`;
         }).join('') : '<p class="empty-msg">Sube capturas o agrega grupos manualmente.</p>');
     }
+    listaCola.addEventListener('click', e => {
+        const b = e.target.closest('[data-all]'); if (!b) return;
+        const i = b.dataset.all.lastIndexOf('|'), m = b.dataset.all.slice(0, i), on = b.dataset.all.slice(i + 1) === '1';
+        abiertos.add(m); state.opciones.filter(o => o.materia === m).forEach(o => { o.activa = on; }); saveState();
+    });
+    document.getElementById('cola-expandir').onclick = () => { state.opciones.forEach(o => abiertos.add(o.materia)); renderCola(); };
+    document.getElementById('cola-contraer').onclick = () => { abiertos.clear(); renderCola(); };
+    document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.pm !== undefined) d.open ? abiertos.add('p|' + d.dataset.pm) : abiertos.delete('p|' + d.dataset.pm); }, true);
 
     document.getElementById('pref-pesos').onclick = e => { const b = e.target.closest('.seg-b'); if (b) setPeso(b.dataset.pk, b.dataset.pv); };
     function renderPrefs() {
@@ -851,8 +978,10 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
             const cnt = {};
             state.opciones.filter(o => o.materia === m && o.profesor && sinAc(o.profesor) !== 'DOCENTE').forEach(o => { const c = profCanon(m, o.profesor); cnt[c] = (cnt[c] || 0) + 1; });
             const profs = Object.keys(cnt); if (!profs.length) return '';
-            return `<div class="prof-mat"><b>${m}</b>${profs.map(pr => { const cur = prefProf(m, pr); return `<div class="prof-row"><div class="prof-n">${pr} <span>· ${cnt[pr]} grupo${cnt[pr] > 1 ? 's' : ''}</span></div><div class="rates">${R.map(([v, e, l]) => `<button class="rate ${cur === v ? 'on' : ''}" data-m="${esc(m)}" data-p="${esc(pr)}" data-v="${v}">${e}<small>${l}</small></button>`).join('')}</div></div>`; }).join('')}</div>`;
+            return `<details class="prof-mat" data-pm="${esc(m)}" ${abiertos.has('p|' + m) ? 'open' : ''}><summary><b>${m}</b><span class="badge">${profs.length} prof.</span></summary>${profs.map(pr => { const cur = prefProf(m, pr); return `<div class="prof-row"><div class="prof-n">${pr} <span>· ${cnt[pr]} grupo${cnt[pr] > 1 ? 's' : ''}</span></div><div class="rates">${R.map(([v, e, l]) => `<button class="rate ${cur === v ? 'on' : ''}" data-m="${esc(m)}" data-p="${esc(pr)}" data-v="${v}">${e}<small>${l}</small></button>`).join('')}</div></div>`; }).join('')}</details>`;
         }).join('') : '<p class="empty-msg">Aparecerán al cargar materias.</p>';
+        const nr = (p.antes ? 1 : 0) + (p.despues ? 1 : 0) + p.diasNo.length + Object.values(p.pesos).filter(v => v > 0).length + Object.keys(state.profPref).filter(k => state.profPref[k] !== 'meh').length;
+        document.getElementById('resumen-reglas').textContent = nr ? `${nr} regla${nr === 1 ? '' : 's'} activa${nr === 1 ? '' : 's'}` : 'Sin reglas · todo vale';
     }
 
     function renderSemana() {
@@ -886,22 +1015,32 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         el.innerHTML = h;
     }
 
+    // ¿Qué pares de materias chocan en TODOS sus grupos activos? (para explicar por qué no hay horario)
+    function diagnosticoCruces(gpm) {
+        const out = [];
+        for (let i = 0; i < gpm.length; i++) for (let j = i + 1; j < gpm.length; j++)
+            if (!gpm[i].some(a => gpm[j].some(b => !chocan(a, b)))) out.push([gpm[i][0].materia, gpm[j][0].materia]);
+        return out;
+    }
+
     document.getElementById('btn-generar-horarios').onclick = () => {
         const cont = document.getElementById('contenedor-resultados');
         const lista = document.getElementById('lista-resultados');
         cont.classList.remove('hidden');
+        const mira = () => cont.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
         const kMat = o => sinAc(o.materia).toLowerCase().replace(/\s+/g, ' ').trim();
         const materiasUnicas = [...new Set(state.opciones.filter(o => o.activa !== false).map(kMat))];
         if (materiasUnicas.length === 0) {
-            lista.innerHTML = '<p class="empty-msg">Agrega opciones de materias primero.</p>';
-            return;
+            lista.innerHTML = '<p class="empty-msg">Agrega y activa grupos de al menos una materia.</p>';
+            return mira();
         }
 
         const gruposPorMateria = materiasUnicas.map(k => state.opciones.filter(o => kMat(o) === k && o.activa !== false && pasaDuras(o)));
         const vacia = gruposPorMateria.findIndex(g => !g.length);
-        if (vacia >= 0) { lista.innerHTML = `<p style="color:var(--danger);font-size:.9rem;">Con tus reglas obligatorias no queda ningún grupo de <b>${state.opciones.find(o => kMat(o) === materiasUnicas[vacia]).materia}</b>. Revisa tus reglas obligatorias o los grupos activos.</p>`; return; }
-        const LIM = 8000, validas = [];
+        if (vacia >= 0) { lista.innerHTML = `<p class="res-msg err">Con tus reglas obligatorias no queda ningún grupo de <b>${state.opciones.find(o => kMat(o) === materiasUnicas[vacia]).materia}</b>. Revisa las reglas obligatorias o los grupos activos.</p>`; return mira(); }
+
+        const LIM = 30000, validas = [];
         gruposPorMateria.forEach(g => g.forEach(o => { o.__m = ses2(o); }));
         const orden = gruposPorMateria.map((_, i) => i).sort((i, j) => gruposPorMateria[i].length - gruposPorMateria[j].length);
         (function dfs(k, act) {
@@ -909,41 +1048,50 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
             if (k === orden.length) { validas.push(act.slice()); return; }
             for (const op of gruposPorMateria[orden[k]]) { if (act.some(o => chocan(o, op))) continue; act.push(op); dfs(k + 1, act); act.pop(); }
         })(0, []);
+        const choques = validas.length ? [] : diagnosticoCruces(gruposPorMateria);
         gruposPorMateria.forEach(g => g.forEach(o => { delete o.__m; }));
 
-        if (validas.length === 0) {
-            lista.innerHTML = '<p style="color:var(--danger); font-size:0.9rem;">No hay combinaciones posibles sin cruces.</p>';
-            return;
+        // verificación final: ningún horario con cruces llega a la pantalla
+        const seguras = validas.filter(c => !hayCruce(c));
+        if (seguras.length === 0) {
+            lista.innerHTML = '<p class="res-msg err">No hay ninguna combinación sin cruces con los grupos activos.'
+                + (choques.length ? `<br>Estas materias chocan en <b>todos</b> sus grupos activos:</p><ul class="res-msg err">${choques.map(([a, b]) => `<li><b>${a}</b> ↔ <b>${b}</b></li>`).join('')}</ul><p class="res-msg err">Activa más grupos de alguna o desactiva una de las dos.</p>` : '<br>Cada par de materias cabe, pero no todas a la vez. Activa más grupos o desactiva alguna materia.</p>');
+            return mira();
         }
 
-        const reglas = { nada: false };
-        const evaluadas = validas.map(comb => ({ comb, ...evaluarHorario(comb) }));
+        const evaluadas = seguras.map(comb => ({ comb, ...evaluarHorario(comb) }));
         evaluadas.sort((a, b) => b.puntaje - a.puntaje);
         const totalPosibles = evaluadas.length; evaluadas.length = Math.min(totalPosibles, 20);
+        const VISIBLES = 5;
 
-        lista.innerHTML = `<p style="color:var(--success); font-weight:600; margin-bottom:10px;">${totalPosibles > evaluadas.length ? `Hay ${totalPosibles}${totalPosibles >= LIM ? '+' : ''} combinaciones sin cruces. Te muestro las ${evaluadas.length} mejores` : `¡${evaluadas.length} horarios sin cruces!`}</p>`;
-
+        let h = `<p class="res-msg ok">${totalPosibles > evaluadas.length ? `Hay ${totalPosibles}${totalPosibles >= LIM ? '+' : ''} combinaciones sin cruces. Te muestro las ${evaluadas.length} mejores` : `¡${evaluadas.length} horario${evaluadas.length === 1 ? '' : 's'} sin cruces!`} ✓</p>`;
         evaluadas.forEach((item, idx) => {
-            const esTop = idx === 0 && !reglas.nada;
-            const badges = item.etiquetas.map(e => `<span class="badge badge-gold" style="margin-right:4px;">${e}</span>`).join('');
-            const tablaHTML = renderTablaHorarioHTML(item.comb);
-
-            lista.innerHTML += `
-          <div class="result-card ${esTop ? 'top-pick' : ''}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;" class="res-head">
-              <h4 style="color:var(--primary);">${esTop ? '🏆 ' : ''}Opción #${idx + 1} · ${item.puntaje}/100</h4>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <label style="font-size:0.78rem; cursor:pointer;"><input type="checkbox" class="chk-comparar" value="${idx}"> Comparar</label>
-                <button class="btn-primary" style="padding:4px 10px; font-size:0.75rem; width:auto;" onclick='fijarHorarioOficial(${JSON.stringify(item.comb)})'>Fijar Oficial 📌</button>
+            const esTop = idx === 0;
+            const badges = item.etiquetas.map(e => `<span class="badge badge-gold">${e}</span>`).join('');
+            const gr = item.comb.slice().sort((a, b) => a.materia.localeCompare(b.materia, 'es')).map(g => `<li><i class="dot" style="background:${colorAcc(g.materia)}"></i><span><b>${g.materia}</b> · ${g.seccion}<br><small>${limpiaNombre(g.profesor)} · ${g.sesiones.map(s => `${DIA_C[s.dia]} ${hC(s.inicio)}–${hC(s.fin)}`).join(', ')}</small></span></li>`).join('');
+            h += `
+          <div class="result-card ${esTop ? 'top-pick' : ''} ${idx >= VISIBLES ? 'extra hidden' : ''}">
+            <div class="res-top">
+              <h4>${esTop ? '🏆 ' : ''}Opción ${idx + 1}<span class="score">${item.puntaje}/100</span></h4>
+              <div class="res-actions">
+                <label><input type="checkbox" class="chk-comparar" value="${idx}"> Comparar</label>
+                <button class="btn-primary btn-fijar" data-i="${idx}">Fijar 📌</button>
               </div>
             </div>
-            <div style="margin-bottom:6px;">${badges}</div>
-            <div class="tabla-scroll">${tablaHTML}</div>
-          </div>
-        `;
+            <div class="res-badges">${badges}</div>
+            <div class="tabla-scroll">${renderTablaHorarioHTML(item.comb)}</div>
+            <details class="res-det"><summary>Ver grupos y profesores</summary><ul class="res-grupos">${gr}</ul></details>
+          </div>`;
         });
+        if (evaluadas.length > VISIBLES) h += `<button class="btn-secondary btn-mas" id="btn-ver-mas">Ver las otras ${evaluadas.length - VISIBLES} opciones</button>`;
+        lista.innerHTML = h;
         window.evaluadasCache = evaluadas;
+        mira();
     };
+    document.getElementById('lista-resultados').addEventListener('click', e => {
+        const f = e.target.closest('.btn-fijar'); if (f) return fijarHorarioOficial(window.evaluadasCache[+f.dataset.i].comb);
+        const m = e.target.closest('#btn-ver-mas'); if (m) { document.querySelectorAll('#lista-resultados .extra').forEach(x => x.classList.remove('hidden')); m.remove(); }
+    });
 
     // COMPARADOR
     function cerrarComparar() { document.getElementById('modal-comparar').classList.add('hidden'); document.body.style.overflow = ''; }
@@ -991,6 +1139,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
             genControl.classList.add('hidden');
             cardOpc.classList.add('hidden');
             cardReg.classList.add('hidden');
+            document.getElementById('gen-bar').classList.add('hidden');
             document.getElementById('contenedor-resultados').classList.add('hidden');
             document.getElementById('tabla-horario-oficial').innerHTML = renderTablaHorarioHTML(state.horarioOficial);
         } else {
@@ -998,6 +1147,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
             genControl.classList.remove('hidden');
             cardOpc.classList.remove('hidden');
             cardReg.classList.remove('hidden');
+            document.getElementById('gen-bar').classList.remove('hidden');
         }
 
 
@@ -1228,6 +1378,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     window.__reparadas = 0; state.opciones.forEach(o => { const a = o.sesiones.length; o.sesiones = limpiarSesiones(o.sesiones); window.__reparadas += a - o.sesiones.length; });
     if (window.__reparadas) saveState();
     renderAll();
+    document.getElementById('card-generador-control').open = !state.opciones.length;
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
 </script>
 </body>
