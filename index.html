@@ -325,9 +325,9 @@
             <div class="row"><button class="btn-primary" onclick="exportarDatos()">Exportar</button><button class="btn-secondary" onclick="document.getElementById('imp-file').click()">Importar</button></div>
             <input type="file" id="imp-file" accept=".json" class="hidden"></div>
         <div class="card"><h2>Sincronizar dispositivos 🔄</h2>
-            <div class="row"><button class="btn-primary" id="sync-copiar">Copiar código</button><button class="btn-secondary" id="sync-enviar">Enviar</button></div>
-            <textarea id="sync-texto" style="margin-top:10px" placeholder="Pega aquí el código del otro dispositivo"></textarea>
-            <button class="btn-secondary" id="sync-importar" style="width:100%">Importar código</button><p class="status-text" id="sync-msg"></p></div>
+            <div class="row"><button class="btn-primary" id="sync-copiar">Copiar código</button><button class="btn-secondary" id="sync-pegar">Pegar e importar</button></div>
+            <textarea id="sync-texto" style="margin-top:10px" placeholder="Si falla pegar, pega aquí el código"></textarea>
+            <button class="btn-secondary" id="sync-archivo" style="width:100%">Compartir como archivo</button><p class="status-text" id="sync-msg"></p></div>
     </section>
     <section id="view-semana" class="view"><div id="semana-contenido"></div></section>
 </main>
@@ -416,9 +416,11 @@
     function agregarSecciones(materia, secs) {
         let n = 0;
         secs.filter(x => x.sesiones.length).forEach(x => {
+            x.sesiones = limpiarSesiones(x.sesiones);
             const ex = state.opciones.find(o => o.materia === materia && o.seccion === x.seccion);
             if (!ex) { state.opciones.push({ id: Date.now() + Math.floor(Math.random() * 1e9), materia, activa: true, ...x }); n++; return; }
             x.sesiones.forEach(z => { if (!ex.sesiones.some(y => y.dia === z.dia && y.inicio === z.inicio && y.fin === z.fin) && z.dia !== '?') { ex.sesiones.push(z); n++; } });
+            ex.sesiones = limpiarSesiones(ex.sesiones);
             if ((!ex.profesor || ex.profesor === 'Docente') && x.profesor) ex.profesor = x.profesor;
         });
         return n;
@@ -661,14 +663,14 @@
     function fusionarLecturas(runs) {
         const todo = new Map();
         runs.forEach(r => r.forEach((v, id) => {
-            const t = todo.get(id) || { nombre: v.nombre, v: new Map(), filas: [] };
+            const t = todo.get(id) || { nombre: v.nombre, v: new Map(), n: new Map(), filas: [] };
             t.filas.push(...v.rows);
-            v.ses.forEach(s => t.v.set(s.dia + '|' + s.inicio + '|' + s.fin, s)); todo.set(id, t);
+            v.ses.forEach(s => { const k = s.dia + '|' + s.inicio + '|' + s.fin; t.v.set(k, s); t.n.set(k, (t.n.get(k) || 0) + 1); }); todo.set(id, t);
         }));
         const out = [];
         todo.forEach(t => {
             const all = [...t.v.values()], ok = all.filter(s => s.dia !== '?');
-            const sesiones = [...ok, ...all.filter(s => s.dia === '?' && !ok.some(c => c.inicio === s.inicio && c.fin === s.fin))];
+            const sesiones = limpiarSesiones([...ok, ...all.filter(s => s.dia === '?' && !ok.some(c => c.inicio === s.inicio && c.fin === s.fin))], t.n);
             if (sesiones.length) out.push({ seccion: t.nombre, sesiones, profesor: mejorProf(t.filas) || 'Docente' });
         });
         return out;
@@ -679,6 +681,22 @@
     }
 
     // GENERADOR Y COMBINACIONES
+function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan dentro de un mismo grupo (ej. lecturas distintas del OCR)
+        const key = x => x.dia + '|' + x.inicio + '|' + x.fin, v = x => (votos && votos.get(key(x))) || 1;
+        const ok = ses.filter(x => x.dia === '?' || toMin(x.fin) > toMin(x.inicio));
+        const pts = x => v(x) * 10 + (toMin(x.inicio) % 60 === 0 ? 3 : 0) + ((toMin(x.fin) - toMin(x.inicio)) % 60 === 0 ? 3 : 0);
+        const out = [];
+        [...ok].sort((a, b) => pts(b) - pts(a)).forEach(x => {
+            if (out.some(o => key(o) === key(x))) return;
+            if (x.dia !== '?' && out.some(o => o.dia === x.dia && toMin(o.inicio) < toMin(x.fin) && toMin(x.inicio) < toMin(o.fin))) return;
+            out.push(x);
+        });
+        return ses.filter(x => out.includes(x));
+    }
+    const ses2 = o => o.sesiones.map(x => ({ d: x.dia, a: toMin(x.inicio), b: toMin(x.fin) }));
+    function chocan(A, B) { const a = A.__m || ses2(A), b = B.__m || ses2(B); for (const x of a) for (const y of b) if (x.d === y.d && x.a < y.b && y.a < x.b) return true; return false; }
+    function cruceInterno(o) { const m = ses2(o); for (let i = 0; i < m.length; i++) { if (m[i].b <= m[i].a) return true; for (let j = i + 1; j < m.length; j++) if (m[i].d === m[j].d && m[i].a < m[j].b && m[j].a < m[i].b) return true; } return false; }
+
     function opcionesSeCruzan(opA, opB) {
         for (let sA of opA.sesiones) {
             for (let sB of opB.sesiones) {
@@ -690,7 +708,7 @@
 
     function pasaDuras(o) {
         const p = state.prefs;
-        if (o.sesiones.some(s => s.dia === '?')) return false;
+        if (o.sesiones.some(s => s.dia === '?') || cruceInterno(o)) return false;
         if (prefProf(o.materia, o.profesor) === 'never') return false;
         return o.sesiones.every(s => !p.diasNo.includes(s.dia) && (!p.antes || toMin(s.inicio) >= toMin(p.antes)) && (!p.despues || toMin(s.fin) <= toMin(p.despues)));
     }
@@ -802,20 +820,20 @@
     function renderCola() {
         const mats = [...new Set(state.opciones.map(o => o.materia))];
         document.getElementById('dl-materias').innerHTML = mats.map(m => `<option value="${esc(m)}">`).join('');
-        listaCola.innerHTML = mats.length ? mats.map(m => {
+        listaCola.innerHTML = (window.__reparadas ? `<p class="warn">Quité ${window.__reparadas} sesión(es) repetidas o cruzadas dentro de un mismo grupo. Revísalas con ✏️.</p>` : '') + (mats.length ? mats.map(m => {
             const g = state.opciones.filter(o => o.materia === m), n = g.filter(o => o.activa !== false).length;
             return `<div class="mat-box"><div class="mat-h"><b>${m}</b><span class="badge">${n}/${g.length} activos</span></div>`
                 + g.map(o => {
                     const sinDia = o.sesiones.some(s => s.dia === '?'), ed = editando.has(String(o.id)) || sinDia;
                     return `<div class="grp ${o.activa === false ? 'off' : ''}"><div class="grp-top"><label class="sec-chk"><input type="checkbox" data-act="${o.id}" ${o.activa !== false ? 'checked' : ''}></label><div class="grp-name"><b>${o.seccion}</b><span>${limpiaNombre(o.profesor)}</span></div><button class="mini" data-edit="${o.id}">${ed && !sinDia ? 'Listo' : '✏️'}</button><button class="text-danger" onclick="borrarOpcion(${o.id})">✕</button></div>`
-                        + (ed ? (sinDia ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : '')
+                        + (cruceInterno(o) ? '<p class="warn">⚠️ Las horas de este grupo se cruzan entre sí; corrígelas con ✏️</p>' : '') + (ed ? (sinDia ? '<p class="warn">⚠️ Elige el día de las filas con “?” para poder usar este grupo</p>' : '')
                             + `<input type="text" style="margin-top:8px" value="${esc(o.profesor || 'Docente')}" placeholder="Profesor de este grupo" onchange="setProfName(${o.id},this.value)">`
                             + o.sesiones.map((s, i) => `<div class="row ses"><select data-ses="${o.id}|${i}|dia">${['?', ...DIAS].map(d => `<option ${d === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" value="${s.inicio}" data-ses="${o.id}|${i}|inicio"><input type="time" value="${s.fin}" data-ses="${o.id}|${i}|fin"><button class="text-danger" data-delses="${o.id}|${i}">✕</button></div>`).join('')
                             : `<div class="chips">${o.sesiones.map(s => `<span class="chip"><b>${s.dia}</b> · ${h12(s.inicio)} – ${h12(s.fin)}</span>`).join('')}</div>`)
                         + '</div>';
                 }).join('')
                 + `<button class="btn-secondary" style="width:100%" data-add="${esc(m)}">+ Agregar grupo a esta materia</button></div>`;
-        }).join('') : '<p class="empty-msg">Sube capturas o agrega grupos manualmente.</p>';
+        }).join('') : '<p class="empty-msg">Sube capturas o agrega grupos manualmente.</p>');
     }
 
     document.getElementById('pref-pesos').onclick = e => { const b = e.target.closest('.seg-b'); if (b) setPeso(b.dataset.pk, b.dataset.pv); };
@@ -873,32 +891,25 @@
         const lista = document.getElementById('lista-resultados');
         cont.classList.remove('hidden');
 
-        const materiasUnicas = [...new Set(state.opciones.filter(o => o.activa !== false).map(o => o.materia))];
+        const kMat = o => sinAc(o.materia).toLowerCase().replace(/\s+/g, ' ').trim();
+        const materiasUnicas = [...new Set(state.opciones.filter(o => o.activa !== false).map(kMat))];
         if (materiasUnicas.length === 0) {
             lista.innerHTML = '<p class="empty-msg">Agrega opciones de materias primero.</p>';
             return;
         }
 
-        const gruposPorMateria = materiasUnicas.map(m => state.opciones.filter(o => o.materia === m && o.activa !== false && pasaDuras(o)));
+        const gruposPorMateria = materiasUnicas.map(k => state.opciones.filter(o => kMat(o) === k && o.activa !== false && pasaDuras(o)));
         const vacia = gruposPorMateria.findIndex(g => !g.length);
-        if (vacia >= 0) { lista.innerHTML = `<p style="color:var(--danger);font-size:.9rem;">Con tus reglas obligatorias no queda ningún grupo de <b>${materiasUnicas[vacia]}</b>. Revisa tus reglas obligatorias o los grupos activos.</p>`; return; }
-        let combinaciones = [[]];
-        for (let grupo of gruposPorMateria) {
-            let temp = [];
-            for (let comb of combinaciones) {
-                for (let op of grupo) temp.push([...comb, op]);
-            }
-            combinaciones = temp;
-        }
-
-        const validas = combinaciones.filter(comb => {
-            for (let i = 0; i < comb.length; i++) {
-                for (let j = i + 1; j < comb.length; j++) {
-                    if (opcionesSeCruzan(comb[i], comb[j])) return false;
-                }
-            }
-            return true;
-        });
+        if (vacia >= 0) { lista.innerHTML = `<p style="color:var(--danger);font-size:.9rem;">Con tus reglas obligatorias no queda ningún grupo de <b>${state.opciones.find(o => kMat(o) === materiasUnicas[vacia]).materia}</b>. Revisa tus reglas obligatorias o los grupos activos.</p>`; return; }
+        const LIM = 8000, validas = [];
+        gruposPorMateria.forEach(g => g.forEach(o => { o.__m = ses2(o); }));
+        const orden = gruposPorMateria.map((_, i) => i).sort((i, j) => gruposPorMateria[i].length - gruposPorMateria[j].length);
+        (function dfs(k, act) {
+            if (validas.length >= LIM) return;
+            if (k === orden.length) { validas.push(act.slice()); return; }
+            for (const op of gruposPorMateria[orden[k]]) { if (act.some(o => chocan(o, op))) continue; act.push(op); dfs(k + 1, act); act.pop(); }
+        })(0, []);
+        gruposPorMateria.forEach(g => g.forEach(o => { delete o.__m; }));
 
         if (validas.length === 0) {
             lista.innerHTML = '<p style="color:var(--danger); font-size:0.9rem;">No hay combinaciones posibles sin cruces.</p>';
@@ -908,8 +919,9 @@
         const reglas = { nada: false };
         const evaluadas = validas.map(comb => ({ comb, ...evaluarHorario(comb) }));
         evaluadas.sort((a, b) => b.puntaje - a.puntaje);
+        const totalPosibles = evaluadas.length; evaluadas.length = Math.min(totalPosibles, 20);
 
-        lista.innerHTML = `<p style="color:var(--success); font-weight:600; margin-bottom:10px;">¡${evaluadas.length} horarios generados!</p>`;
+        lista.innerHTML = `<p style="color:var(--success); font-weight:600; margin-bottom:10px;">${totalPosibles > evaluadas.length ? `Hay ${totalPosibles}${totalPosibles >= LIM ? '+' : ''} combinaciones sin cruces. Te muestro las ${evaluadas.length} mejores` : `¡${evaluadas.length} horarios sin cruces!`}</p>`;
 
         evaluadas.forEach((item, idx) => {
             const esTop = idx === 0 && !reglas.nada;
@@ -953,6 +965,7 @@
     };
 
     function fijarHorarioOficial(comb) {
+        for (let i = 0; i < comb.length; i++) for (let j = i + 1; j < comb.length; j++) if (chocan(comb[i], comb[j])) return alert(`No se puede fijar: ${comb[i].materia} se cruza con ${comb[j].materia}.`);
         state.horarioOficial = comb;
         saveState();
         alert('¡Horario fijado como oficial! Sincronizado con notas y parciales.');
@@ -1053,23 +1066,51 @@
     masEl.addEventListener('change', e => { const d = e.target.dataset; if (d.cred) cortesDe(d.cred).cred = Math.max(1, +e.target.value || 3); if (d.cfgsem) state.cfg.semanas = Math.min(30, Math.max(1, +e.target.value || 16)); saveState(); });
     masEl.addEventListener('click', e => { const b = e.target.closest('[data-fal]'); if (!b) return; const [m, d] = b.dataset.fal.split('|'); state.faltas[m].n = Math.max(0, state.faltas[m].n + +d); saveState(); });
     async function codigoSync() {
-        const o = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => o[k] = localStorage.getItem(k));
-        const txt = JSON.stringify(o);
-        if ('CompressionStream' in window) { const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let b = ''; buf.forEach(x => b += String.fromCharCode(x)); return 'SU2:' + btoa(b); }
-        return 'SU1:' + btoa(unescape(encodeURIComponent(txt)));
+        const d = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => d[k] = localStorage.getItem(k));
+        const txt = JSON.stringify({ v: 2, ts: Date.now(), d });
+        if ('CompressionStream' in window) { const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let b = ''; buf.forEach(x => b += String.fromCharCode(x)); return 'SU2:' + btoa(b) + '~'; }
+        return 'SU1:' + btoa(unescape(encodeURIComponent(txt))) + '~';
     }
     async function leerCodigo(c) {
-        c = c.trim(); let txt;
-        if (c.startsWith('SU2:')) { const bin = atob(c.slice(4)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); txt = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
-        else if (c.startsWith('SU1:')) txt = decodeURIComponent(escape(atob(c.slice(4)))); else throw new Error('código inválido');
-        return JSON.parse(txt);
+        const raw = String(c), ini = raw.search(/SU[12]:/);
+        if (ini < 0) throw new Error('no encontré un código (debe empezar con SU1: o SU2:)');
+        const fin = raw.indexOf('~', ini);
+        if (fin < 0) throw new Error('el código llegó incompleto (falta el final "~"). Cópialo completo otra vez o usa "Compartir como archivo"');
+        const m = [null, raw[ini + 2], raw.slice(ini + 4, fin)], b64 = m[2].replace(/\s+/g, '');
+        let txt;
+        if (m[1] === '2') {
+            if (!('DecompressionStream' in window)) throw new Error('este navegador es muy viejo para leer ese código; usa "Compartir como archivo"');
+            const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+            txt = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+        } else txt = decodeURIComponent(escape(atob(b64)));
+        const o = JSON.parse(txt); return o.d ? o : { ts: 0, d: o };
     }
     const syncMsg = t => document.getElementById('sync-msg').textContent = t;
-    document.getElementById('sync-copiar').onclick = async () => { try { const c = await codigoSync(); try { await navigator.clipboard.writeText(c); syncMsg('Código copiado. Pégalo en tu otro dispositivo.'); } catch (e) { document.getElementById('sync-texto').value = c; syncMsg('Copia el código de la casilla y pégalo en tu otro dispositivo.'); } } catch (e) { syncMsg('No se pudo generar el código.'); } };
-    document.getElementById('sync-enviar').onclick = async () => { try { const c = await codigoSync(); if (navigator.share) await navigator.share({ title: 'Mi Semestre U', text: c }); else { document.getElementById('sync-texto').value = c; syncMsg('Copia el código de la casilla.'); } } catch (e) { } };
-    document.getElementById('sync-importar').onclick = async () => {
-        try { const o = await leerCodigo(document.getElementById('sync-texto').value); if (!confirm('Esto reemplaza los datos de este dispositivo. ¿Continuar?')) return; Object.keys(o).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o[k])); location.reload(); }
-        catch (e) { syncMsg('Ese código no es válido.'); }
+    async function aplicarCodigo(texto) {
+        try {
+            const o = await leerCodigo(texto), cuando = o.ts ? new Date(o.ts).toLocaleString() : 'fecha desconocida';
+            if (!confirm(`Este código se generó el ${cuando}. Reemplaza los datos de este dispositivo. ¿Continuar?`)) return;
+            Object.keys(o.d).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o.d[k])); location.reload();
+        } catch (e) { syncMsg('No pude importar: ' + ((e && e.message) || e)); }
+    }
+    document.getElementById('sync-copiar').onclick = async () => {
+        try {
+            const c = await codigoSync();
+            try { await navigator.clipboard.writeText(c); syncMsg(`Código copiado (${c.length} caracteres). En el otro dispositivo toca "Pegar e importar".`); }
+            catch (e) { const t = document.getElementById('sync-texto'); t.value = c; t.focus(); t.select(); syncMsg('Copia el código de la casilla y pégalo en el otro dispositivo.'); }
+        } catch (e) { syncMsg('No pude generar el código: ' + ((e && e.message) || e)); }
+    };
+    document.getElementById('sync-pegar').onclick = async () => {
+        const t = document.getElementById('sync-texto').value.trim();
+        if (t) return aplicarCodigo(t);
+        try { aplicarCodigo(await navigator.clipboard.readText()); } catch (e) { syncMsg('Pega el código en la casilla y vuelve a tocar este botón.'); }
+    };
+    document.getElementById('sync-archivo').onclick = async () => {
+        try {
+            const d = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => d[k] = localStorage.getItem(k));
+            const f = new File([JSON.stringify(d)], 'mi-semestre-respaldo.json', { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Mi Semestre U' }); else exportarDatos();
+        } catch (e) { if (e && e.name !== 'AbortError') syncMsg('No pude compartir: ' + ((e && e.message) || e)); }
     };
     let pomo = { seg: 1500, total: 1500, id: null };
     function pomoPaint() { document.getElementById('pomo-t').textContent = String(Math.floor(pomo.seg / 60)).padStart(2, '0') + ':' + String(pomo.seg % 60).padStart(2, '0'); }
@@ -1184,6 +1225,8 @@
     plEl.addEventListener('focusout', e => { if (e.target.id === 'pv-nombre') e.target.value = capMat(e.target.value); });
     ['ia-materia', 'man-materia'].forEach(id => { const e = document.getElementById(id); e.addEventListener('blur', () => { e.value = capMat(e.value); }); });
 
+    window.__reparadas = 0; state.opciones.forEach(o => { const a = o.sesiones.length; o.sesiones = limpiarSesiones(o.sesiones); window.__reparadas += a - o.sesiones.length; });
+    if (window.__reparadas) saveState();
     renderAll();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
 </script>
