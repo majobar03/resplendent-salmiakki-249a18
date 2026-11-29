@@ -267,6 +267,25 @@
         .res-msg.err{color:var(--danger);font-weight:500;line-height:1.45}
         .res-msg.err ul{margin:6px 0 0 18px}
         #card-reglas .row{gap:10px}
+
+        /* ===== Protección, previas, extras ===== */
+        #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#3b3a33;color:#fff;padding:11px 16px;border-radius:14px;font-size:.85rem;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:88vw;text-align:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.4)}
+        #toast.on{opacity:1;transform:translate(-50%,0)}
+        .prot-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:.86rem}.prot-row:last-child{border-bottom:0}
+        .copia{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:var(--text);font-size:.86rem}
+        .copia small{color:var(--muted);font-size:.74rem}
+        .backup-card{display:flex;align-items:center;gap:12px;background:#f6ecd2!important;border-color:#e4d3a4!important;font-size:.88rem}
+        .prev{border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fffdf8}
+        .prev.merged{background:#f3f7ef;border-color:#b9cdb5}
+        .prev-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.prev-h .badge{margin:0}
+        .avg{background:var(--primary);color:#fff;border-radius:999px;padding:3px 11px;font-weight:700;font-size:.9rem}
+        .prev-part{display:flex;align-items:center;gap:6px;padding:3px 0}
+        .prev-part input[type=number]{width:62px;margin:0;padding:6px 8px;font-size:.85rem}
+        .prev-part .sec-chk input{width:20px;height:20px;margin:0}
+        .prev-sem{font-size:.78rem;color:var(--muted);min-width:44px}.prev-u{font-size:.75rem;color:var(--muted);flex:1}
+        .prev-f{font-size:.78rem;color:var(--muted);margin:6px 0}.prev-f b{color:var(--primary)}
+        .plan-res{margin:10px 0 0;font-size:.9rem;line-height:1.45}.plan-res b{color:var(--primary)}
+        .hbar{background:var(--border);border-radius:99px;height:6px;overflow:hidden;margin:4px 0 4px}.hbar i{display:block;height:100%;background:var(--primary)}
     </style>
 </head>
 <body class="en-inicio">
@@ -303,6 +322,7 @@
             <button class="tile t5" onclick="irA('view-mas')"><i>🌿</i>Promedio y faltas</button>
             <button class="tile t6" onclick="irA('view-plan')"><i>🗺️</i>Plan de estudios</button>
         </div>
+        <div id="inicio-backup"></div>
         <div id="inicio-alertas"></div>
         <div id="inicio-proximas"></div>
     </section>
@@ -414,9 +434,12 @@
             <div class="row"><button class="btn-primary" id="pomo-go">Iniciar</button><button class="btn-secondary" id="pomo-mode">Descanso 5′</button></div>
             <p class="small-text" style="margin:8px 0 0;text-align:center" id="pomo-msg"></p></div>
         <div id="mas-contenido"></div>
-        <div class="card"><h2>Copia de seguridad 🗂️</h2>
-            <div class="row"><button class="btn-primary" onclick="exportarDatos()">Exportar</button><button class="btn-secondary" onclick="document.getElementById('imp-file').click()">Importar</button></div>
-            <input type="file" id="imp-file" accept=".json" class="hidden"></div>
+        <div class="card"><h2>Protección de datos 🛡️</h2>
+            <p class="small-text">Tu información vive en este dispositivo. La app hace copias automáticas y te recuerda sacar una en archivo.</p>
+            <div id="prot-info"></div>
+            <div class="row" style="margin-top:12px"><button class="btn-primary" style="flex:1;width:auto" onclick="exportarDatos()">Guardar copia (archivo)</button><button class="btn-secondary" style="flex-shrink:0" onclick="document.getElementById('imp-file').click()">Importar</button></div>
+            <input type="file" id="imp-file" accept=".json" class="hidden">
+            <div id="prot-copias"></div></div>
         <div class="card"><h2>Sincronizar dispositivos 🔄</h2>
             <div class="row"><button class="btn-primary" id="sync-copiar">Copiar código</button><button class="btn-secondary" id="sync-pegar">Pegar e importar</button></div>
             <textarea id="sync-texto" style="margin-top:10px" placeholder="Si falla pegar, pega aquí el código"></textarea>
@@ -475,6 +498,7 @@
     };
 
     function saveState() {
+        try {
         localStorage.setItem('u_opciones_v4', JSON.stringify(state.opciones));
         localStorage.setItem('u_horario_oficial', JSON.stringify(state.horarioOficial));
         localStorage.setItem('u_notas', JSON.stringify(state.notas));
@@ -485,6 +509,8 @@
         localStorage.setItem('u_faltas', JSON.stringify(state.faltas));
         localStorage.setItem('u_cfg', JSON.stringify(state.cfg));
         localStorage.setItem('u_pl2', JSON.stringify(state.pl2));
+        } catch (e) { toast('⚠️ No pude guardar (almacenamiento lleno o bloqueado). Guarda una copia en archivo ya.'); }
+        programarCopia();
         renderAll();
     }
 
@@ -1127,7 +1153,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     // Render y Sincronización
     function renderAll() {
         document.getElementById('contador-opciones').textContent = state.opciones.length;
-        renderCola(); renderPrefs(); renderSemana(); renderInicio(); renderMas(); renderPlan();
+        renderCola(); renderPrefs(); renderSemana(); renderInicio(); renderMas(); renderPlan(); renderProt(); renderInicioBackup();
 
         const secOficial = document.getElementById('seccion-horario-oficial');
         const genControl = document.getElementById('card-generador-control');
@@ -1239,7 +1265,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     async function aplicarCodigo(texto) {
         try {
             const o = await leerCodigo(texto), cuando = o.ts ? new Date(o.ts).toLocaleString() : 'fecha desconocida';
-            if (!confirm(`Este código se generó el ${cuando}. Reemplaza los datos de este dispositivo. ¿Continuar?`)) return;
+            if (!confirm(`Este código se generó el ${cuando}. Reemplaza los datos de este dispositivo (guardo antes una copia). ¿Continuar?`)) return; await guardarCopia('Antes de sincronizar');
             Object.keys(o.d).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o.d[k])); location.reload();
         } catch (e) { syncMsg('No pude importar: ' + ((e && e.message) || e)); }
     }
@@ -1259,7 +1285,7 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         try {
             const d = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => d[k] = localStorage.getItem(k));
             const f = new File([JSON.stringify(d)], 'mi-semestre-respaldo.json', { type: 'application/json' });
-            if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Mi Semestre U' }); else exportarDatos();
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Mi Semestre U' }); marcarExportado(); } else exportarDatos();
         } catch (e) { if (e && e.name !== 'AbortError') syncMsg('No pude compartir: ' + ((e && e.message) || e)); }
     };
     let pomo = { seg: 1500, total: 1500, id: null };
@@ -1271,8 +1297,80 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         pomo.id = setInterval(() => { pomo.seg--; pomoPaint(); if (pomo.seg <= 0) { clearInterval(pomo.id); pomo.id = null; document.getElementById('pomo-go').textContent = 'Iniciar'; document.getElementById('pomo-msg').textContent = '¡Listo! Respira un poquito 🌷'; if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } }, 1000);
     };
     document.getElementById('pomo-mode').onclick = e => { clearInterval(pomo.id); pomo.id = null; const d = pomo.total === 1500; pomo.total = pomo.seg = d ? 300 : 1500; e.target.textContent = d ? 'Volver a estudio' : 'Descanso 5′'; document.getElementById('pomo-go').textContent = 'Iniciar'; pomoPaint(); };
-    function exportarDatos() { const o = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => o[k] = localStorage.getItem(k)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'mi-semestre-respaldo.json'; a.click(); }
-    document.getElementById('imp-file').onchange = async e => { try { const o = JSON.parse(await e.target.files[0].text()); if (!confirm('Esto reemplaza tus datos actuales. ¿Continuar?')) return; Object.keys(o).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o[k])); location.reload(); } catch (x) { alert('Ese archivo no parece un respaldo válido.'); } };
+    function exportarDatos() { const o = {}; Object.keys(localStorage).filter(k => k.startsWith('u_')).forEach(k => o[k] = localStorage.getItem(k)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'mi-semestre-respaldo.json'; a.click(); marcarExportado(); }
+    document.getElementById('imp-file').onchange = async e => { try { const o = JSON.parse(await e.target.files[0].text()); if (!confirm('Esto reemplaza tus datos actuales (guardo antes una copia de lo que tienes). ¿Continuar?')) return; await guardarCopia('Antes de importar'); Object.keys(o).filter(k => k.startsWith('u_')).forEach(k => localStorage.setItem(k, o[k])); location.reload(); } catch (x) { alert('Ese archivo no parece un respaldo válido.'); } };
+
+    // ===== PROTECCIÓN DE DATOS: copias automáticas, recuperación y avisos =====
+    const LS_KEYS = () => Object.keys(localStorage).filter(k => k.startsWith('u_'));
+    const lsSnap = () => { const d = {}; LS_KEYS().forEach(k => d[k] = localStorage.getItem(k)); return d; };
+    const jp = (s, def) => { try { const v = JSON.parse(s); return v == null ? def : v; } catch (e) { return def; } };
+    function tieneDatos(d) {
+        const o = jp(d.u_opciones_v4, []), t = jp(d.u_tareas, []), p = jp(d.u_pl2, {}), n = jp(d.u_notas, {}), c = jp(d.u_cortes, {}), f = jp(d.u_faltas, {});
+        return !!(o.length || t.length || jp(d.u_horario_oficial, null) || Object.keys(p.est || {}).length || (p.previas || []).length || (p.usos || []).length || Object.keys(n).length || Object.keys(c).length || Object.keys(f).length);
+    }
+    function resumenDatos(d) {
+        const o = jp(d.u_opciones_v4, []), p = jp(d.u_pl2, {}), t = jp(d.u_tareas, []);
+        const ap = Object.values(p.est || {}).filter(x => x && (x.e === 'Aprobada' || x.e === 'Adelantada')).length;
+        return `${o.length} grupos · ${ap} materias aprobadas · ${(p.previas || []).length} anteriores · ${t.length} fechas`;
+    }
+    const idb = (() => {
+        let p; const abrir = () => p || (p = new Promise((ok, no) => { try { const r = indexedDB.open('semestre-u', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
+        const tx = (modo, f) => abrir().then(db => new Promise((ok, no) => { const t = db.transaction('s', modo), r = f(t.objectStore('s')); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
+        return { get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)) };
+    })();
+    function toast(t) {
+        let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); }
+        e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3400);
+    }
+    let _tc;
+    function programarCopia() { clearTimeout(_tc); _tc = setTimeout(() => guardarCopia(), 700); }
+    async function guardarCopia(etiqueta) {
+        try {
+            const d = lsSnap(); if (!tieneDatos(d)) return; // nunca pisar una copia buena con datos vacíos
+            const ahora = Date.now(), txt = JSON.stringify(d);
+            await idb.set('actual', { ts: ahora, d });
+            const h = (await idb.get('hist')) || [], ult = h[0];
+            if (etiqueta || !ult || (ahora - ult.ts > 30 * 60e3 && JSON.stringify(ult.d) !== txt)) { h.unshift({ ts: ahora, d, et: etiqueta || '' }); h.length = Math.min(h.length, 8); await idb.set('hist', h); }
+            renderProt();
+        } catch (e) { }
+    }
+    async function recuperarSiVacio() {
+        try {
+            if (tieneDatos(lsSnap()) || sessionStorage.getItem('u_rec')) return;
+            const a = await idb.get('actual'), h = (await idb.get('hist')) || [];
+            const mejor = [a, ...h].find(x => x && tieneDatos(x.d)); if (!mejor) return;
+            Object.keys(mejor.d).forEach(k => localStorage.setItem(k, mejor.d[k]));
+            sessionStorage.setItem('u_rec', '1'); sessionStorage.setItem('u_rec_msg', 'Tus datos estaban vacíos y los recuperé de la copia automática 💚'); location.reload();
+        } catch (e) { }
+    }
+    async function pedirPersistencia() { try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { } }
+    function marcarExportado() { try { localStorage.setItem('u_meta', JSON.stringify({ exp: Date.now() })); } catch (e) { } renderProt(); renderInicioBackup(); }
+    async function renderProt() {
+        const el = document.getElementById('prot-info'), li = document.getElementById('prot-copias'); if (!el) return;
+        let pers = null, a = null, h = [];
+        try { pers = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch (e) { }
+        try { a = await idb.get('actual'); h = (await idb.get('hist')) || []; } catch (e) { }
+        const meta = jp(localStorage.getItem('u_meta'), {}), dias = meta.exp ? Math.floor((Date.now() - meta.exp) / 864e5) : null;
+        const f = ts => new Date(ts).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+        el.innerHTML = `<div class="prot-row"><span>Copia automática</span><b>${a ? '✓ ' + f(a.ts) : 'aún no'}</b></div>`
+            + `<div class="prot-row"><span>Almacenamiento protegido</span><b>${pers === true ? '✓ sí' : pers === false ? 'no concedido' : 'n/d'}</b></div>`
+            + `<div class="prot-row"><span>Última copia en archivo</span><b style="color:${dias == null || dias > 14 ? 'var(--warning)' : 'var(--primary)'}">${meta.exp ? (dias === 0 ? 'hoy' : 'hace ' + dias + ' d') : 'nunca'}</b></div>`;
+        li.innerHTML = h.length ? '<p class="small-text" style="margin:12px 0 6px">Copias automáticas · toca una para restaurarla</p>' + h.map((x, i) => `<button class="copia" data-rest="${i}"><span>${f(x.ts)}${x.et ? ' · ' + x.et : ''}</span><small>${resumenDatos(x.d)}</small></button>`).join('') : '';
+    }
+    document.getElementById('prot-copias').addEventListener('click', async e => {
+        const b = e.target.closest('[data-rest]'); if (!b) return;
+        const h = (await idb.get('hist')) || [], x = h[+b.dataset.rest]; if (!x) return;
+        if (!confirm('Esto reemplaza tus datos actuales por los de esa copia. Antes guardo una copia de lo que tienes ahora. ¿Continuar?')) return;
+        await guardarCopia('Antes de restaurar');
+        LS_KEYS().forEach(k => localStorage.removeItem(k)); Object.keys(x.d).forEach(k => localStorage.setItem(k, x.d[k])); location.reload();
+    });
+    function renderInicioBackup() {
+        const el = document.getElementById('inicio-backup'); if (!el) return;
+        const meta = jp(localStorage.getItem('u_meta'), {}), dias = meta.exp ? Math.floor((Date.now() - meta.exp) / 864e5) : null;
+        el.innerHTML = tieneDatos(lsSnap()) && (dias == null || dias > 14)
+            ? `<div class="card backup-card"><div style="flex:1"><b>🛡️ Guarda una copia de tus datos</b><p class="small-text" style="margin:2px 0 0">${dias == null ? 'Aún no has guardado ninguna en archivo.' : 'Tu última copia en archivo es de hace ' + dias + ' días.'} Así nunca pierdes tu semestre.</p></div><button class="btn-secondary" onclick="exportarDatos()">Guardar</button></div>` : '';
+    }
+    window.addEventListener('storage', e => { if (e.storageArea === localStorage && e.key && e.key.startsWith('u_')) { clearTimeout(window._rl); window._rl = setTimeout(() => location.reload(), 400); } }); // otra pestaña guardó: no pisarla con datos viejos
 
     // PLAN DE ESTUDIOS (dos carreras, homologación, previas e historial)
     const mk = (n, t, rows) => ({ n, tot: t, sem: rows.map(r => r.split(';').map(x => { const [a, b] = x.split('|'); return [a, +b]; })) });
@@ -1304,9 +1402,29 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
     const planCred = n => (PL.DS.all.concat(PL.IA.all).find(m => nk(m[0]) === nk(n)) || [0, 3])[1];
     ['DS', 'IA'].forEach(c => Object.keys(state.pl2.est).forEach(k => { const m = k.match(/^(DS|IA):(electiva (?:i|ii|iii|iv)|practica profesional)$/); if (m && !state.pl2.est[m[2]]) state.pl2.est[m[2]] = state.pl2.est[k]; })); // electivas y práctica ahora valen para ambas
     const HECHA = ['Aprobada', 'Adelantada'];
+    // Materias anteriores: las repetidas (mismo nombre, misma equivalencia o unidas a mano) se promedian en una sola
+    const selPrev = new Set();
+    function gruposPrevias() {
+        const S = state.pl2, eqDe = n => (S.previas.find(p => p.eq && nk(p.nombre) === nk(n)) || {}).eq || '', m = new Map();
+        S.previas.forEach(p => {
+            const eq = p.eq || eqDe(p.nombre), k = p.solo ? 's:' + p.id : p.grp ? 'g:' + p.grp : eq ? 'e:' + eq : 'n:' + nk(p.nombre);
+            if (!m.has(k)) m.set(k, []); m.get(k).push(p);
+        });
+        return [...m.values()].map(ps => ({
+            ps, nombre: (ps.find(p => p.gnombre) || ps[0]).gnombre || ps[0].nombre,
+            cred: Math.max(...ps.map(p => p.cred)), nota: ps.reduce((a, p) => a + p.nota, 0) / ps.length, sem: Math.min(...ps.map(p => p.sem)),
+            eq: (ps.find(p => p.eq) || {}).eq || nk0(ps), grp: (ps.find(p => p.grp) || {}).grp || ''
+        }));
+    }
+    function nk0(ps) { const S = state.pl2, q = S.previas.find(p => p.eq && ps.some(x => nk(x.nombre) === nk(p.nombre))); return q ? q.eq : ''; }
+    function sincronizarPrevias() { // la nota promedio de cada materia equivalente pasa al plan; si ya no hay registros, se limpia
+        const S = state.pl2, vivos = new Set();
+        gruposPrevias().forEach(g => { if (!g.eq) return; vivos.add(g.eq); const e = S.est[g.eq] = S.est[g.eq] || {}; if (!HECHA.includes(e.e)) e.e = 'Aprobada'; e.n = +g.nota.toFixed(2); e.prev = 1; });
+        Object.keys(S.est).forEach(k => { if (S.est[k].prev && !vivos.has(k)) { delete S.est[k].prev; S.est[k].e = 'Pendiente'; S.est[k].n = ''; } });
+    }
     function histItems() {
         const S = state.pl2, seen = new Set(), out = [];
-        S.previas.filter(p => !p.eq).forEach(p => out.push({ n: p.nombre, cr: p.cred, nota: p.nota, g: 'Antes del cambio de plan · semestre ' + p.sem }));
+        gruposPrevias().filter(g => !g.eq).forEach(g => out.push({ n: g.nombre + (g.ps.length > 1 ? ' (promedio de ' + g.ps.length + ')' : ''), cr: g.cred, nota: g.nota, g: 'Antes del cambio de plan · semestre ' + g.sem }));
         ['DS', 'IA'].forEach(c => PL[c].all.forEach(([n, cr, si]) => { const k = hk(c, n); if (seen.has(k)) return; seen.add(k); const e = S.est[k]; if (e && HECHA.includes(e.e) && e.n !== '' && e.n != null) out.push({ n: e.x || n, cr, nota: +e.n, g: 'Plan nuevo · semestre ' + (si + 1) }); }));
         return out;
     }
@@ -1315,12 +1433,29 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         const done = k => HECHA.includes((S.est[k] || {}).e), cr = (c, f) => PL[c].all.filter(f).reduce((a, m) => a + m[1], 0);
         const dd = c => cr(c, m => done(hk(c, m[0]))), pct = c => Math.round(dd(c) / PL[c].tot * 100);
         const iaPend = cr('IA', m => hk('IA', m[0]).startsWith('IA:') && !done(hk('IA', m[0])));
-        const libres = S.previas.filter(p => !p.eq).reduce((a, p) => a + p.cred, 0), H = histItems(), sc = H.reduce((a, x) => a + x.cr, 0), pga = sc ? H.reduce((a, x) => a + x.nota * x.cr, 0) / sc : null;
+        const libres = gruposPrevias().filter(g => !g.eq).reduce((a, g) => a + g.cred, 0), H = histItems(), sc = H.reduce((a, x) => a + x.cr, 0), pga = sc ? H.reduce((a, x) => a + x.nota * x.cr, 0) / sc : null;
         const bar = c => `<div style="background:var(--border);border-radius:99px;height:9px;overflow:hidden;margin:4px 0 8px"><div style="width:${pct(c)}%;background:var(--primary);height:100%"></div></div>`;
         let h = `<div class="row" style="margin-bottom:12px">${['DS', 'IA'].map(c => `<button class="${c === T ? 'btn-primary' : 'btn-secondary'}" style="flex:1" data-tab="${c}">${c === 'DS' ? 'Ciencia de Datos' : 'Ing. IA'}</button>`).join('')}</div>`;
         h += `<div class="card"><h2>Mi avance 🌿</h2><p class="small-text">${PL.DS.n} (base): <b>${dd('DS')}</b> / ${PL.DS.tot} cr. · ${pct('DS')}%</p>${bar('DS')}<p class="small-text">${PL.IA.n}: <b>${dd('IA')}</b> / ${PL.IA.tot} cr. · ${pct('IA')}%</p>${bar('IA')}`
             + `<p class="small-text">Solo IA pendiente: <b>${iaPend} cr.</b>${S.cfg.adic ? ` · ~${Math.ceil(iaPend / S.cfg.adic)} sem. con` : ' ·'} <input type="number" min="0" style="width:60px;padding:3px 6px;margin:0;display:inline" value="${S.cfg.adic}" data-adic="1"> adic./sem.</p>`
             + (libres ? `<p class="small-text">Créditos libres: <b>${libres}</b></p>` : '') + `<p class="small-text">Promedio acumulado: <b>${pga == null ? '—' : pga.toFixed(2)}</b> (${sc} cr. con nota)</p></div>`;
+        // --- Meta de promedio ---
+        const meta = +S.cfg.meta || 0, rem = Math.max(0, PL[T].tot - dd(T)), sum = H.reduce((a, x) => a + x.nota * x.cr, 0);
+        let metaTxt = 'Escribe tu meta y te digo cuánto necesitas sacar en lo que te falta.';
+        if (meta && !rem) metaTxt = `Ya no te quedan créditos por cursar. Tu promedio final es <b>${pga == null ? '—' : pga.toFixed(2)}</b>.`;
+        else if (meta) {
+            const need = (meta * (sc + rem) - sum) / rem, max = (sum + 5 * rem) / (sc + rem);
+            metaTxt = need > 5 ? `Con ${rem} cr. por cursar lo máximo que puedes alcanzar es <b>${max.toFixed(2)}</b>; esa meta ya no llega 💔`
+                : need <= 0 ? `¡Ya tienes asegurado ${meta}! Aunque sacaras 0 en lo que falta quedarías por encima.`
+                    : `Necesitas promedio <b>≥ ${(Math.ceil(need * 100) / 100).toFixed(2)}</b> en los ${rem} cr. que te faltan${pga == null ? '' : ` (hoy llevas ${pga.toFixed(2)})`}.`;
+        }
+        h += `<div class="card"><h2>Meta de promedio 🎯</h2><div class="row" style="align-items:center"><span class="small-text" style="flex:1;margin:0">Quiero cerrar la carrera con</span><input type="number" step="0.01" min="0" max="5" style="width:92px;margin:0" placeholder="ej. 4.2" value="${meta || ''}" data-meta="1"></div><p class="plan-res">${metaTxt}</p></div>`;
+        // --- Próximo semestre sugerido ---
+        const cap = +S.cfg.cap || 18, pend = [];
+        P.sem.forEach((rows, si) => rows.forEach(([n, c]) => { const e = (S.est[hk(T, n)] || {}).e; if (!HECHA.includes(e) && e !== 'Cursando' && !/^Inglés/.test(n)) pend.push({ n, c, s: si + 1 }); }));
+        let tt = 0; const sug = []; pend.forEach(x => { if (tt + x.c <= cap) { sug.push(x); tt += x.c; } });
+        h += `<div class="card"><div class="card-header"><h2>Próximo semestre 🧭</h2><span class="small-text" style="margin:0">tope <input type="number" min="4" max="30" style="width:56px;padding:3px 6px;margin:0;display:inline" value="${cap}" data-cap="1"> cr.</span></div>`
+            + (sug.length ? sug.map(x => `<div class="prof-row" style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:.86rem">${x.n} <small style="color:var(--muted)">· sem ${x.s}</small></span><b style="white-space:nowrap">${x.c} cr.</b></div>`).join('') + `<p class="small-text" style="margin:8px 0 0">Total <b>${tt} cr.</b> · sigue el orden del plan y supone que apruebas lo que cursas ahora. Revisa prerrequisitos.</p>` : '<p class="empty-msg">No te quedan materias pendientes 🎉</p>') + '</div>';
         S.usos = S.usos || [];
         const adel = re => cr('DS', m => re.test(m[0]) && (S.est[hk('DS', m[0])] || {}).e === 'Adelantada'), pi = adel(/^Inglés/), pe = adel(/^Electiva/), pool = pi + pe, usados = S.usos.reduce((a, u) => a + u.cred, 0), disp = pool - usados;
         const optsUso = ['DS', 'IA'].map(c => `<optgroup label="${PL[c].n}">${PL[c].all.filter(m => (c === 'DS' || hk('IA', m[0]).startsWith('IA:')) && !done(hk(c, m[0])) && !/^Inglés/.test(m[0])).map(m => `<option value="${esc(hk(c, m[0]))}">${m[0]} (${m[1]} cr.)</option>`).join('')}</optgroup>`).join('');
@@ -1337,10 +1472,16 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
             h += '</div>';
         });
         const opts = ['DS', 'IA'].map(c => `<optgroup label="${PL[c].n}">${PL[c].all.filter(m => c === 'DS' || hk('IA', m[0]).startsWith('IA:')).map(m => `<option value="${esc(hk(c, m[0]))}">${m[0]}</option>`).join('')}</optgroup>`).join('');
+        const GP = gruposPrevias();
+        const parte = p => `<div class="prev-part"><label class="sec-chk"><input type="checkbox" data-psel="${p.id}" ${selPrev.has(p.id) ? 'checked' : ''}></label><span class="prev-sem">Sem ${p.sem}</span><input type="number" step="0.1" min="0" max="5" value="${p.nota}" data-pn="${p.id}" title="Nota"><input type="number" min="1" value="${p.cred}" data-pc="${p.id}" title="Créditos"><span class="prev-u">cr.</span><button class="text-danger" data-pdel="${p.id}">✕</button></div>`;
+        const caja = g => g.ps.length === 1
+            ? `<div class="prev"><div class="prev-h"><b>${g.nombre}</b>${g.eq ? '<span class="badge">equivale a una del plan</span>' : ''}</div>${parte(g.ps[0])}</div>`
+            : `<div class="prev merged"><div class="prev-h"><b>${g.nombre}</b><span class="avg">${g.nota.toFixed(2)}</span></div>${g.ps.map(parte).join('')}<p class="prev-f">🔗 Promedio (${g.ps.map(p => p.nota).join(' + ')}) ÷ ${g.ps.length} = <b>${g.nota.toFixed(2)}</b> · cuenta ${g.cred} cr. una sola vez</p><button class="mini" data-psep="${g.ps.map(p => p.id).join(',')}">Separar</button></div>`;
         h += `<div class="card"><h2>Mis semestres anteriores ✏️</h2><input type="text" id="pv-nombre" placeholder="Nombre de la materia"><div class="row"><input type="number" id="pv-cred" placeholder="Créditos"><input type="number" step="0.1" min="0" max="5" id="pv-nota" placeholder="Nota"><select id="pv-sem"><option>1</option><option>2</option></select></div><select id="pv-eq"><option value="">No equivale a ninguna (créditos libres)</option>${opts}</select><button class="btn-primary" id="pv-add">Agregar materia anterior</button>`
-            + S.previas.map(p => `<div class="item-box" style="margin-top:8px"><div class="item-info" style="flex:1"><h4>${p.nombre}</h4><p>Sem ${p.sem} · ${p.cred} cr. · nota ${p.nota}${p.eq ? ' · equivale a una del plan' : ''}</p></div><button class="text-danger" data-pdel="${p.id}">✕</button></div>`).join('') + '</div>';
+            + (GP.length ? '<p class="small-text" style="margin:12px 0 4px">Si repites una materia (mismo nombre o misma equivalencia) se promedia sola. Para unir otras a mano, márcalas ☑ y toca “Unir”. Puedes corregir notas y créditos aquí mismo.</p>' : '')
+            + GP.map(caja).join('') + (selPrev.size >= 2 ? `<button class="btn-primary" style="margin-top:10px" data-pjoin="1">🔗 Unir ${selPrev.size} seleccionadas y promediar</button>` : '') + '</div>';
         const grupos = [...new Set(H.map(x => x.g))].sort();
-        h += `<div class="card"><h2>Historial de notas 📚</h2>${H.length ? grupos.map(g => { const it = H.filter(x => x.g === g), c = it.reduce((a, x) => a + x.cr, 0); return `<p class="small-text" style="margin-top:8px"><b>${g}</b> · promedio ${(it.reduce((a, x) => a + x.nota * x.cr, 0) / c).toFixed(2)}</p>` + it.map(x => `<div class="prof-row"><span>${x.n}</span><b>${x.nota.toFixed(1)}</b></div>`).join(''); }).join('') : '<p class="empty-msg">Sin notas todavía.</p>'}</div>`;
+        h += `<div class="card"><h2>Historial de notas 📚</h2>${H.length ? grupos.map(g => { const it = H.filter(x => x.g === g), c = it.reduce((a, x) => a + x.cr, 0); const pr = it.reduce((a, x) => a + x.nota * x.cr, 0) / c; return `<p class="small-text" style="margin:10px 0 0"><b>${g}</b> · promedio ${pr.toFixed(2)}</p><div class="hbar"><i style="width:${Math.min(100, pr / 5 * 100)}%"></i></div>` + it.map(x => `<div class="prof-row"><span>${x.n}</span><b>${x.nota.toFixed(1)}</b></div>`).join(''); }).join('') : '<p class="empty-msg">Sin notas todavía.</p>'}</div>`;
         el.innerHTML = h;
     }
     const plEl = document.getElementById('pl-todo');
@@ -1350,13 +1491,24 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         else if (d.n) (S.est[d.n] = S.est[d.n] || {}).n = e.target.value === '' ? '' : Math.min(5, Math.max(0, +e.target.value));
         else if (d.x) (S.est[d.x] = S.est[d.x] || {}).x = e.target.value.trim();
         else if (d.adic) S.cfg.adic = Math.max(0, +e.target.value || 0);
+        else if (d.meta) S.cfg.meta = e.target.value === '' ? '' : Math.min(5, Math.max(0, +e.target.value));
+        else if (d.cap) S.cfg.cap = Math.min(30, Math.max(4, +e.target.value || 18));
+        else if (d.psel) { const id = +d.psel; selPrev.has(id) ? selPrev.delete(id) : selPrev.add(id); return renderPlan(); }
+        else if (d.pn || d.pc) { const p = S.previas.find(x => x.id == (d.pn || d.pc)); if (!p) return; if (d.pn) p.nota = e.target.value === '' ? p.nota : Math.min(5, Math.max(0, +e.target.value)); else p.cred = Math.max(1, +e.target.value || p.cred); sincronizarPrevias(); }
         else return; saveState();
     });
     plEl.addEventListener('click', e => {
         const S = state.pl2, b = e.target.closest('button'); if (!b) return; const d = b.dataset;
         if (d.tab) S.cfg.tab = d.tab;
         else if (d.semok) { const [c, i] = d.semok.split('|'); PL[c].sem[+i].forEach(([n]) => { const k = hk(c, n); S.est[k] = S.est[k] || {}; if (!HECHA.includes(S.est[k].e)) S.est[k].e = 'Aprobada'; }); }
-        else if (d.pdel) S.previas = S.previas.filter(p => p.id != d.pdel);
+        else if (d.pdel) { S.previas = S.previas.filter(p => p.id != d.pdel); selPrev.delete(+d.pdel); sincronizarPrevias(); }
+        else if (d.psep) { const ids = d.psep.split(',').map(Number); S.previas.forEach(p => { if (ids.includes(p.id)) { p.solo = true; delete p.grp; delete p.gnombre; } }); sincronizarPrevias(); toast('Las separé: ahora cada una cuenta por su cuenta'); }
+        else if (d.pjoin) {
+            const sel = S.previas.filter(p => selPrev.has(p.id)); if (sel.length < 2) return;
+            const nombre = capMat(prompt('¿Cómo se llama la materia unida?', sel[0].nombre) || ''); if (!nombre) return;
+            const gid = Date.now(); sel.forEach(p => { p.grp = gid; p.gnombre = nombre; delete p.solo; }); selPrev.clear(); sincronizarPrevias();
+            toast(`Unidas en “${nombre}” 🔗 promedio ${(sel.reduce((a, p) => a + p.nota, 0) / sel.length).toFixed(2)}`);
+        }
         else if (d.udel) S.usos = (S.usos || []).filter(u => u.id != d.udel);
         else if (b.id === 'us-add') {
             const sel = document.getElementById('us-k'), k = sel.value, nom = k ? sel.selectedOptions[0].text.replace(/ \(\d+ cr\.\)$/, '') : capMat(document.getElementById('us-n').value);
@@ -1367,8 +1519,8 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
         else if (b.id === 'pv-add') {
             const nombre = capMat(document.getElementById('pv-nombre').value), cred = +document.getElementById('pv-cred').value, nota = +document.getElementById('pv-nota').value, eq = document.getElementById('pv-eq').value;
             if (!nombre || !(cred > 0) || document.getElementById('pv-nota').value === '') return alert('Escribe nombre, créditos y nota.');
-            S.previas.push({ id: Date.now(), nombre, cred, nota, sem: +document.getElementById('pv-sem').value, eq });
-            if (eq) S.est[eq] = Object.assign(S.est[eq] || {}, { e: 'Aprobada', n: nota });
+            const nuevo = { id: Date.now(), nombre, cred, nota, sem: +document.getElementById('pv-sem').value, eq }; S.previas.push(nuevo); sincronizarPrevias();
+            const g = gruposPrevias().find(x => x.ps.includes(nuevo)); if (g && g.ps.length > 1) toast(`Ya tenías “${g.nombre}”: las promedié → ${g.nota.toFixed(2)} 🔗`); else toast('Materia agregada ✓');
         } else return;
         saveState();
     });
@@ -1377,7 +1529,10 @@ function limpiarSesiones(ses, votos) { // quita repetidas y las que se cruzan de
 
     window.__reparadas = 0; state.opciones.forEach(o => { const a = o.sesiones.length; o.sesiones = limpiarSesiones(o.sesiones); window.__reparadas += a - o.sesiones.length; });
     if (window.__reparadas) saveState();
-    renderAll();
+    if (state.pl2.previas.length && !state.pl2.avgOk) { sincronizarPrevias(); state.pl2.avgOk = 1; saveState(); }
+    renderAll(); renderInicioBackup();
+    recuperarSiVacio(); pedirPersistencia(); guardarCopia();
+    { const rm = sessionStorage.getItem('u_rec_msg'); if (rm) { toast(rm); sessionStorage.removeItem('u_rec_msg'); } }
     document.getElementById('card-generador-control').open = !state.opciones.length;
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
 </script>
